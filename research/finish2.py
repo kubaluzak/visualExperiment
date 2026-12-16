@@ -25,7 +25,7 @@ import unittest
 from datetime import datetime, timezone
 
 # Paste the Edge Function URL here. Never paste the shared password or API keys.
-RESULTS_URL = "https://YOUR-PROJECT.supabase.co/functions/v1/submit-results"
+RESULTS_URL = "https://fkfahzydqbznywblcebq.supabase.co/functions/v1/submit-result"
 
 REFERENCE = '''from dataclasses import dataclass
 @dataclass(frozen=True)
