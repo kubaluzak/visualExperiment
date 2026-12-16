@@ -1,0 +1,2261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Warehouse Testing Lab</title>
+
+<style>
+:root {
+    font: 15px system-ui, sans-serif;
+    color: #23372e;
+    background: #f2f4ef;
+    --green: #22664b;
+    --line: #dce4dc;
+    --muted: #607269;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+h1 {
+    font-size: 21px;
+    margin: 0;
+}
+
+h2 {
+    font-size: 17px;
+    margin: 0 0 12px;
+}
+
+h3 {
+    font-size: 14px;
+    margin: 16px 0 8px;
+}
+
+small, .muted {
+    color: var(--muted);
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 1px solid #cdd9cf;
+    background: white;
+    color: #263a30;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+button:hover {
+    background: #edf4ee;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+button.primary {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+button.danger {
+    color: #b73939;
+}
+
+main {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+    max-width: 1450px;
+    margin: auto;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.spread {
+    justify-content: space-between;
+}
+
+.test {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 24px;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    margin: 7px 0;
+    padding: 10px;
+    gap: 8px;
+}
+
+.test.active {
+    border: 2px solid #52866b;
+    background: #eef5ef;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: #dfeae0;
+    border-radius: 50%;
+    font-size: 19px;
+}
+
+.test strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pass {
+    color: #16834f;
+}
+
+.fail, .error {
+    color: #bd3434;
+}
+
+.pending {
+    color: #87938b;
+}
+
+.status {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.stage {
+    background: #edf1f4;
+    border: 1px solid #dbe2e8;
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow: hidden;
+    padding: 12px;
+}
+
+svg {
+    display: block;
+    width: 100%;
+    max-height: 500px;
+}
+
+.stage svg {
+    max-height: 250px;
+}
+
+#summary {
+    padding: 10px 0;
+    min-height: 40px;
+}
+
+.tablewrap {
+    overflow: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 9px 7px;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 40px;
+    padding: 6px;
+    border: 1px dashed #cbd9ce;
+    border-radius: 8px;
+    background: #f8faf8;
+}
+
+.chip {
+    padding: 5px 8px;
+    font-size: 13px;
+}
+
+.picker {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.picker button {
+    padding: 6px 9px;
+    font-size: 13px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.field > span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #43594c;
+}
+
+input:not([type=checkbox]), select {
+    padding: 8px;
+    border: 1px solid #cbd9ce;
+    border-radius: 7px;
+    min-width: 0;
+    width: 100%;
+    background: white;
+    color: inherit;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.checks label {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+dialog {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    width: min(760px, 96vw);
+    max-height: 92vh;
+    padding: 20px;
+    box-shadow: 0 12px 70px #0003;
+}
+
+dialog::backdrop {
+    background: #192c2388;
+}
+
+.footer {
+    position: sticky;
+    bottom: -20px;
+    background: white;
+    padding: 12px 0 4px;
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+#message, #formError {
+    white-space: pre-wrap;
+    color: #a63232;
+}
+
+#basketLive {
+    margin: 8px 0;
+}
+
+.legend {
+    font-size: 13px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.empty {
+    padding: 20px 4px;
+    color: var(--muted);
+}
+
+.packed {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 0;
+    max-height: 300px;
+    overflow: auto;
+}
+
+.boxcard {
+    background: #f2dfc1;
+    border: 1px solid #d5b78a;
+    border-radius: 8px;
+    padding: 10px;
+    min-width: 120px;
+    max-width: 100%;
+    flex: 0 1 200px;
+    color: #52391e;
+}
+
+.boxcard strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.boxcard .item {
+    display: inline-block;
+    background: #fff8ee;
+    border-radius: 5px;
+    margin: 2px;
+    padding: 4px 6px;
+    font-size: 13px;
+}
+
+.expected-box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+.expected-box .picker {
+    margin-top: 8px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.metric {
+    border: 1px solid #dce4dc;
+    background: white;
+    border-radius: 8px;
+    padding: 10px;
+    overflow-wrap: anywhere;
+}
+
+.metric strong {
+    display: block;
+    font-size: 19px;
+    margin-top: 3px;
+}
+
+.stage-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #465b6b;
+    margin: 8px 0;
+}
+
+.stage .chips {
+    background: white;
+    border-color: #c3d0db;
+}
+
+.stage .item {
+    padding: 4px 8px;
+    background: white;
+    border: 1px solid #d6dfe5;
+    border-radius: 6px;
+    display: inline-block;
+    font-size: 13px;
+}
+
+#live {
+    margin: 8px 0;
+}
+
+.boxcard .empty {
+    padding: 0;
+}
+
+.stage text {
+    font-family: system-ui, sans-serif;
+}
+
+@media (max-width: 850px) {
+    main {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    #list {
+        max-height: 240px;
+        overflow: auto;
+    }
+
+    .grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    header {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h1>Warehouse Testing Lab</h1>
+        <small>Create scenarios. Run your own code.</small>
+    </div>
+
+    <div class="toolbar">
+
+        <span id="counts" class="muted"></span>
+
+        <button id="runAll" class="primary">
+            Run all tests
+        </button>
+
+    </div>
+
+</header>
+
+<main>
+
+    <aside class="panel">
+
+        <div class="toolbar spread">
+
+            <h2>My orders</h2>
+
+            <button id="add">+ Add</button>
+
+        </div>
+
+        <div id="list"></div>
+
+        <p class="muted" style="font-size:12px">
+            Each order is an independent test.
+            Results show the last run.
+        </p>
+
+        <div class="legend">
+
+            <span class="pass">✓ Passed</span>
+            <span class="fail">✕ Failed</span>
+            <span class="pending">○ Not run</span>
+
+        </div>
+
+    </aside>
+
+    <section class="panel">
+
+        <div class="toolbar spread">
+
+            <div>
+
+                <h2 id="selectedName">Warehouse</h2>
+
+                <small id="selectedDetails">
+                    Select or add an order to get started.
+                </small>
+
+            </div>
+
+            <div class="toolbar">
+
+                <button id="edit">Edit</button>
+
+                <button id="remove" class="danger">
+                    Delete
+                </button>
+
+                <button id="play" class="primary">
+                    ▶ Run &amp; animate
+                </button>
+
+                <button id="skip">
+                    Skip animation
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="stage">
+
+            <svg viewBox="0 0 900 215"
+                 role="img"
+                 aria-label="Warehouse conveyor, weighing, packing and dispatch stations">
+
+                <defs>
+
+                    <pattern id="tiles"
+                             width="24"
+                             height="24"
+                             patternUnits="userSpaceOnUse">
+
+                        <path d="M24 0H0V24"
+                              fill="none"
+                              stroke="#dce4e9"/>
+
+                    </pattern>
+
+                    <pattern id="rollers"
+                             width="20"
+                             height="50"
+                             patternUnits="userSpaceOnUse">
+
+                        <rect width="20"
+                              height="50"
+                              fill="#aebbc4"/>
+
+                        <path d="M3 0V50"
+                              stroke="#8595a3"
+                              stroke-width="3"/>
+
+                    </pattern>
+
+                </defs>
+
+                <rect width="900"
+                      height="215"
+                      rx="8"
+                      fill="url(#tiles)"/>
+
+                <!-- Conveyor belt -->
+
+                <rect x="30"
+                      y="82"
+                      width="840"
+                      height="50"
+                      rx="8"
+                      fill="url(#rollers)"
+                      stroke="#8294a0"/>
+
+                <!-- Station signs -->
+
+                <g fill="#d5e0e6" stroke="#9cabb6">
+
+                    <rect x="30"
+                          y="18"
+                          width="125"
+                          height="45"
+                          rx="6"/>
+
+                    <rect x="205"
+                          y="18"
+                          width="150"
+                          height="45"
+                          rx="6"/>
+
+                    <rect x="425"
+                          y="18"
+                          width="150"
+                          height="45"
+                          rx="6"/>
+
+                    <rect x="745"
+                          y="18"
+                          width="125"
+                          height="45"
+                          rx="6"/>
+
+                </g>
+
+                <g fill="#395366"
+                   font-size="15"
+                   font-weight="bold"
+                   text-anchor="middle">
+
+                    <text x="92" y="46">
+                        INCOMING
+                    </text>
+
+                    <text x="280" y="46">
+                        WEIGHING
+                    </text>
+
+                    <text x="500" y="46">
+                        PACKING
+                    </text>
+
+                    <text x="807" y="46">
+                        DISPATCH
+                    </text>
+
+                </g>
+
+                <!-- Weighing station -->
+
+                <rect x="218"
+                      y="148"
+                      width="124"
+                      height="48"
+                      rx="6"
+                      fill="#536e80"/>
+
+                <rect x="228"
+                      y="157"
+                      width="104"
+                      height="30"
+                      rx="3"
+                      fill="#dcebd8"/>
+
+                <text id="scale"
+                      x="280"
+                      y="178"
+                      text-anchor="middle"
+                      font-size="17"
+                      fill="#2a4739">
+
+                    — kg
+
+                </text>
+
+                <!-- Packing station -->
+
+                <rect x="442"
+                      y="149"
+                      width="116"
+                      height="46"
+                      rx="5"
+                      fill="#dcb888"
+                      stroke="#a98450"/>
+
+                <path d="M500 149V195"
+                      stroke="#f5e5c4"
+                      stroke-width="10"/>
+
+                <text id="boxCounter"
+                      x="500"
+                      y="178"
+                      text-anchor="middle"
+                      font-size="15"
+                      font-weight="bold"
+                      fill="#533d25">
+
+                    — boxes
+
+                </text>
+
+                <!-- Dispatch truck -->
+
+                <rect x="740"
+                      y="149"
+                      width="108"
+                      height="42"
+                      rx="5"
+                      fill="#89a6b8"/>
+
+                <rect x="850"
+                      y="160"
+                      width="28"
+                      height="31"
+                      rx="4"
+                      fill="#526d80"/>
+
+                <circle cx="762"
+                        cy="195"
+                        r="8"
+                        fill="#364b59"/>
+
+                <circle cx="862"
+                        cy="195"
+                        r="8"
+                        fill="#364b59"/>
+
+                <text x="794"
+                      y="176"
+                      text-anchor="middle"
+                      font-size="14"
+                      fill="white"
+                      font-weight="bold">
+
+                    SHIP
+
+                </text>
+
+                <!-- Animated parcel -->
+
+                <g id="parcel"
+                   visibility="hidden"
+                   transform="translate(90 107)">
+
+                    <rect x="-28"
+                          y="-23"
+                          width="56"
+                          height="46"
+                          rx="6"
+                          fill="#fff9ed"
+                          stroke="#aa8c61"
+                          stroke-width="2"/>
+
+                    <text id="parcelIcon"
+                          x="0"
+                          y="9"
+                          font-size="25"
+                          text-anchor="middle">
+
+                        📦
+
+                    </text>
+
+                </g>
+
+            </svg>
+
+            <div class="stage-title">
+                Incoming order
+            </div>
+
+            <div id="incoming" class="chips"></div>
+
+            <div class="stage-title">
+                Actual packed boxes
+            </div>
+
+            <div id="packed" class="packed"></div>
+
+            <div class="metrics">
+
+                <div class="metric">
+
+                    <small>Total weight</small>
+
+                    <strong id="weightMetric">—</strong>
+
+                </div>
+
+                <div class="metric">
+
+                    <small>Boxes</small>
+
+                    <strong id="boxesMetric">—</strong>
+
+                </div>
+
+                <div class="metric">
+
+                    <small>Shipping price</small>
+
+                    <strong id="priceMetric">—</strong>
+
+                </div>
+
+            </div>
+
+            <div id="live"
+                 class="muted"
+                 aria-live="polite">
+
+                No animation running.
+
+            </div>
+
+        </div>
+
+        <div id="summary" aria-live="polite">
+
+            No test selected.
+
+        </div>
+
+        <div class="tablewrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Property</th>
+                        <th>Expected</th>
+                        <th>Actual</th>
+                        <th>Result</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="results"></tbody>
+
+            </table>
+
+        </div>
+
+        <p id="message" role="alert"></p>
+
+    </section>
+
+</main>
+
+<!-- Test editor -->
+
+<dialog id="editor">
+
+    <form id="form">
+
+        <div class="toolbar spread">
+
+            <h2 id="editorTitle">
+
+                Create order test
+
+            </h2>
+
+            <button type="button" id="cancel">
+
+                Close
+
+            </button>
+
+        </div>
+
+        <label class="field">
+
+            <span>Test/order name</span>
+
+            <input id="name"
+                   required
+                   maxlength="80">
+
+        </label>
+
+        <h3>
+
+            Order products (click to add, click a chip to remove)
+
+        </h3>
+
+        <div id="orderPicker" class="picker"></div>
+
+        <div id="order" class="chips"></div>
+
+        <h2 style="margin-top:22px;
+                   border-top:1px solid #dce4dc;
+                   padding-top:14px">
+
+            Expected results
+
+        </h2>
+
+        <label class="field">
+
+            <span>Expected total weight (kg)</span>
+
+            <input id="expectedWeight"
+                   type="number"
+                   min="0"
+                   step="1"
+                   required>
+
+        </label>
+
+        <h3>
+
+            Expected boxes (box and item order matter)
+
+        </h3>
+
+        <div id="expectedBoxes"></div>
+
+        <button id="addBox" type="button">
+
+            + Add box
+
+        </button>
+
+        <h3>
+
+            Expected shipping price (PLN)
+
+        </h3>
+
+        <input id="expectedPrice"
+               aria-label="Expected shipping price"
+               type="number"
+               min="0"
+               step="0.01"
+               required>
+
+        <p id="formError" role="alert"></p>
+
+        <div class="toolbar footer spread">
+
+            <small>
+
+                Expected values are set by you,
+                not the application.
+
+            </small>
+
+            <button type="submit" class="primary">
+
+                Save test
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script>
+
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const products = [
+
+    ['book', '📕', 'Book'],
+
+    ['laptop', '💻', 'Laptop'],
+
+    ['monitor', '🖥️', 'Monitor'],
+
+    ['chair', '🪑', 'Chair'],
+
+    ['printer', '🖨️', 'Printer'],
+
+    ['phone', '📱', 'Phone']
+
+];
+
+let tests = [];
+
+let outcomes = {};
+
+let selected = null;
+
+let editing = null;
+
+let draft = {
+    products: [],
+    boxes: []
+};
+
+let busy = false;
+
+let animationToken = 0;
+
+
+const label = p =>
+    products.find(x => x[0] === p)?.[2] || p;
+
+
+const emoji = p =>
+    products.find(x => x[0] === p)?.[1] || '📦';
+
+
+const el = (tag, text, cls) => {
+
+    let n = document.createElement(tag);
+
+    if (text !== undefined) {
+
+        n.textContent = text;
+
+    }
+
+    if (cls) {
+
+        n.className = cls;
+
+    }
+
+    return n;
+
+};
+
+
+async function api(path, body) {
+
+    let r = await fetch(
+
+        path,
+
+        body === undefined ? {} : {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify(body)
+
+        }
+
+    );
+
+    let j = await r.json();
+
+    if (!r.ok) {
+
+        throw Error(j.error || r.statusText);
+
+    }
+
+    return j;
+
+}
+
+
+function current() {
+
+    return tests.find(t => t.id === selected);
+
+}
+
+
+function status(t) {
+
+    let r = outcomes[t.id];
+
+    return !r
+
+        ? ['○', 'pending']
+
+        : r.error
+
+            ? ['!', 'error']
+
+            : r.passed
+
+                ? ['✓', 'pass']
+
+                : ['✕', 'fail'];
+
+}
+
+
+function renderList() {
+
+    let list = $('list');
+
+    list.replaceChildren();
+
+    if (!tests.length) {
+
+        list.append(
+
+            el(
+
+                'div',
+
+                'No tests yet. Add your first order.',
+
+                'empty'
+
+            )
+
+        );
+
+    }
+
+    for (let t of tests) {
+
+        let [mark, cls] = status(t);
+
+        let b = el(
+
+            'button',
+
+            undefined,
+
+            'test' + (t.id === selected ? ' active' : '')
+
+        );
+
+        let info = el('div');
+
+        b.append(
+
+            el('span', '📦', 'avatar')
+
+        );
+
+        info.append(
+
+            el('strong', t.case.order.name),
+
+            el(
+
+                'small',
+
+                t.case.order.products.length + ' items'
+
+            )
+
+        );
+
+        b.append(
+
+            info,
+
+            el('span', mark, 'status ' + cls)
+
+        );
+
+        b.disabled = busy;
+
+        b.onclick = () => {
+
+            stopAnimation();
+
+            selected = t.id;
+
+            render();
+
+        };
+
+        list.append(b);
+
+    }
+
+    let p = tests.filter(
+
+        t => outcomes[t.id]?.passed
+
+    ).length;
+
+    let f = tests.filter(
+
+        t => outcomes[t.id] && !outcomes[t.id].passed
+
+    ).length;
+
+    $('counts').textContent =
+
+        `${p} passed · ${f} failed/errors · ` +
+
+        `${tests.length - p - f} not run`;
+
+}
+
+
+function priceText(v) {
+
+    return (
+
+        Number(v.toFixed(2)) === v
+
+            ? v.toFixed(2)
+
+            : String(v)
+
+    ) + ' PLN';
+
+}
+
+
+function display(k, v) {
+
+    if (v === undefined) {
+
+        return 'Not run';
+
+    }
+
+    if (k === 'weight') {
+
+        return v + ' kg';
+
+    }
+
+    if (k === 'shipping') {
+
+        return priceText(v);
+
+    }
+
+    return v.length
+
+        ? v.map(
+
+            (b, i) =>
+
+                `Box ${i + 1}: ${
+
+                    b.length
+
+                        ? b.map(label).join(', ')
+
+                        : 'Empty'
+
+                }`
+
+        ).join(' | ')
+
+        : 'No boxes';
+
+}
+
+
+function renderResult() {
+
+    let t = current();
+
+    let r = t && outcomes[t.id];
+
+    $('results').replaceChildren();
+
+    $('message').textContent = r?.error || '';
+
+    if (!t) {
+
+        $('summary').textContent = 'No test selected.';
+
+        $('summary').className = 'muted';
+
+        return;
+
+    }
+
+    const fields = [
+
+        ['weight', 'Total weight'],
+
+        ['boxes', 'Packed boxes'],
+
+        ['shipping', 'Shipping price']
+
+    ];
+
+    for (let [k, name] of fields) {
+
+        let tr = el('tr');
+
+        let a = r?.actual?.[k];
+
+        let expected = t.expected[k];
+
+        let ok =
+
+            a !== undefined &&
+
+            JSON.stringify(a) === JSON.stringify(expected);
+
+        tr.append(
+
+            el('td', name),
+
+            el('td', display(k, expected)),
+
+            el('td', display(k, a)),
+
+            el(
+
+                'td',
+
+                a === undefined
+
+                    ? '○'
+
+                    : ok ? '✓' : '✕',
+
+                a === undefined
+
+                    ? 'pending'
+
+                    : ok ? 'pass' : 'fail'
+
+            )
+
+        );
+
+        $('results').append(tr);
+
+    }
+
+    $('summary').textContent =
+
+        !r
+
+            ? 'Not run'
+
+            : r.error
+
+                ? 'Execution error'
+
+                : r.passed
+
+                    ? '✓ Test passed'
+
+                    : '✕ Test failed';
+
+    $('summary').className =
+
+        !r ? 'muted' : r.passed ? 'pass' : 'fail';
+
+}
+
+
+function item(p) {
+
+    return el(
+
+        'span',
+
+        emoji(p) + ' ' + label(p),
+
+        'item'
+
+    );
+
+}
+
+
+function drawIncoming(t) {
+
+    $('incoming').replaceChildren();
+
+    for (let p of t?.case.order.products || []) {
+
+        $('incoming').append(item(p));
+
+    }
+
+    if (!$('incoming').children.length) {
+
+        $('incoming').append(
+
+            el(
+
+                'small',
+
+                t ? 'Empty order' : 'No order selected'
+
+            )
+
+        );
+
+    }
+
+}
+
+
+function addPackedBox(i) {
+
+    let b = el('div', undefined, 'boxcard');
+
+    b.append(
+
+        el('strong', '📦 Box ' + (i + 1))
+
+    );
+
+    $('packed').append(b);
+
+    return b;
+
+}
+
+
+function clearStage() {
+
+    $('packed').replaceChildren();
+
+    $('scale').textContent = '— kg';
+
+    $('boxCounter').textContent = '— boxes';
+
+    $('weightMetric').textContent = '—';
+
+    $('boxesMetric').textContent = '—';
+
+    $('priceMetric').textContent = '—';
+
+    $('parcel').setAttribute('visibility', 'hidden');
+
+    $('live').textContent = 'No animation running.';
+
+}
+
+
+function showWeight(a) {
+
+    $('scale').textContent = a.weight + ' kg';
+
+    $('weightMetric').textContent = a.weight + ' kg';
+
+}
+
+
+function showBoxes(a) {
+
+    $('boxCounter').textContent = a.boxes.length + ' boxes';
+
+    $('boxesMetric').textContent = String(a.boxes.length);
+
+}
+
+
+function showPrice(a) {
+
+    $('priceMetric').textContent = priceText(a.shipping);
+
+}
+
+
+function showActual(a) {
+
+    clearStage();
+
+    if (!a) {
+
+        return;
+
+    }
+
+    showWeight(a);
+
+    showBoxes(a);
+
+    showPrice(a);
+
+    a.boxes.forEach((b, i) => {
+
+        let n = addPackedBox(i);
+
+        for (let p of b) {
+
+            n.append(item(p));
+
+        }
+
+        if (!b.length) {
+
+            n.append(
+
+                el('small', 'Empty box')
+
+            );
+
+        }
+
+    });
+
+    if (!a.boxes.length) {
+
+        $('packed').append(
+
+            el('small', 'No boxes returned')
+
+        );
+
+    }
+
+}
+
+
+function render() {
+
+    let t = current();
+
+    $('selectedName').textContent =
+
+        t ? t.case.order.name : 'Warehouse';
+
+    $('selectedDetails').textContent = t
+
+        ? t.case.order.products.length + ' requested items'
+
+        : 'Select or add an order to get started.';
+
+    for (let id of ['edit', 'remove', 'play']) {
+
+        $(id).disabled = busy || !t;
+
+    }
+
+    $('add').disabled = busy;
+
+    $('runAll').disabled = busy || !tests.length;
+
+    $('skip').disabled = false;
+
+    renderList();
+
+    drawIncoming(t);
+
+    showActual(t && outcomes[t.id]?.actual);
+
+    renderResult();
+
+}
+
+
+function stopAnimation() {
+
+    animationToken++;
+
+    $('parcel').setAttribute('visibility', 'hidden');
+
+}
+
+
+const delay = ms =>
+
+    new Promise(r => setTimeout(r, ms));
+
+
+async function animate(t, a) {
+
+    stopAnimation();
+
+    let token = animationToken;
+
+    clearStage();
+
+    let parcel = $('parcel');
+
+    let x = 90;
+
+    const active = () => token === animationToken;
+
+
+    async function move(from, to, icon) {
+
+        x = from;
+
+        $('parcelIcon').textContent = icon;
+
+        parcel.setAttribute('visibility', 'visible');
+
+        let start = performance.now();
+
+        let duration = Math.max(
+
+            130,
+
+            Math.abs(to - from) * 1.25
+
+        );
+
+        while (active()) {
+
+            let f = Math.min(
+
+                1,
+
+                (performance.now() - start) / duration
+
+            );
+
+            x = from + (to - from) * f;
+
+            parcel.setAttribute(
+
+                'transform',
+
+                `translate(${x} 107)`
+
+            );
+
+            if (f === 1) {
+
+                return true;
+
+            }
+
+            await new Promise(requestAnimationFrame);
+
+        }
+
+        return false;
+
+    }
+
+
+    // Replay outputs from the participant's
+    // implementation, not a packing algorithm.
+
+    $('live').textContent = 'Weighing order…';
+
+    if (!await move(90, 280, '📦')) {
+
+        return;
+
+    }
+
+    showWeight(a);
+
+    await delay(400);
+
+    if (!active()) {
+
+        return;
+
+    }
+
+
+    // Packing
+
+    for (let [i, b] of a.boxes.entries()) {
+
+        let n = addPackedBox(i);
+
+        $('live').textContent =
+
+            'Packing returned box ' + (i + 1);
+
+        for (let p of b) {
+
+            if (!await move(90, 500, emoji(p))) {
+
+                return;
+
+            }
+
+            n.append(item(p));
+
+            await delay(90);
+
+            if (!active()) {
+
+                return;
+
+            }
+
+        }
+
+        if (!b.length) {
+
+            n.append(
+
+                el('small', 'Empty box')
+
+            );
+
+        }
+
+
+        // Dispatch
+
+        if (!await move(500, 807, '📦')) {
+
+            return;
+
+        }
+
+        parcel.setAttribute('visibility', 'hidden');
+
+    }
+
+    if (!active()) {
+
+        return;
+
+    }
+
+    showBoxes(a);
+
+    showPrice(a);
+
+    parcel.setAttribute('visibility', 'hidden');
+
+    if (!a.boxes.length) {
+
+        $('packed').append(
+
+            el('small', 'No boxes returned')
+
+        );
+
+    }
+
+    $('live').textContent =
+
+        'Finished · Actual outputs from solution.py';
+
+}
+
+
+async function runTests(all) {
+
+    if (busy) {
+
+        return;
+
+    }
+
+    let t = current();
+
+    if (!all && !t) {
+
+        return;
+
+    }
+
+    stopAnimation();
+
+    busy = true;
+
+    render();
+
+    $('summary').textContent =
+
+        'Running saved solution.py…';
+
+    try {
+
+        let result = await api(
+
+            '/api/run',
+
+            all ? {} : {id: t.id}
+
+        );
+
+        Object.assign(outcomes, result);
+
+        busy = false;
+
+        render();
+
+        if (!all && result[t.id]?.actual) {
+
+            animate(t, result[t.id].actual).catch(e => {
+
+                $('message').textContent = e.message;
+
+            });
+
+        }
+
+    } catch (e) {
+
+        busy = false;
+
+        render();
+
+        $('message').textContent = e.message;
+
+    }
+
+}
+
+
+function makePicker(node, arr, refresh) {
+
+    node.replaceChildren();
+
+    for (let [p, em, name] of products) {
+
+        let b = el(
+
+            'button',
+
+            em + ' ' + name
+
+        );
+
+        b.type = 'button';
+
+        b.onclick = () => {
+
+            arr.push(p);
+
+            refresh();
+
+        };
+
+        node.append(b);
+
+    }
+
+}
+
+
+function makeChips(node, arr, refresh) {
+
+    node.replaceChildren();
+
+    if (!arr.length) {
+
+        node.append(
+
+            el('small', 'Empty')
+
+        );
+
+    }
+
+    arr.forEach((p, i) => {
+
+        let b = el(
+
+            'button',
+
+            label(p) + ' ×',
+
+            'chip'
+
+        );
+
+        b.type = 'button';
+
+        b.onclick = () => {
+
+            arr.splice(i, 1);
+
+            refresh();
+
+        };
+
+        node.append(b);
+
+    });
+
+}
+
+
+function renderDraft() {
+
+    makePicker(
+
+        $('orderPicker'),
+
+        draft.products,
+
+        renderDraft
+
+    );
+
+    makeChips(
+
+        $('order'),
+
+        draft.products,
+
+        renderDraft
+
+    );
+
+    let dest = $('expectedBoxes');
+
+    dest.replaceChildren();
+
+    if (!draft.boxes.length) {
+
+        dest.append(
+
+            el('small', 'No boxes')
+
+        );
+
+    }
+
+    draft.boxes.forEach((arr, i) => {
+
+        let wrap = el(
+
+            'div',
+
+            undefined,
+
+            'expected-box'
+
+        );
+
+        let bar = el(
+
+            'div',
+
+            undefined,
+
+            'toolbar spread'
+
+        );
+
+        let remove = el(
+
+            'button',
+
+            'Remove box',
+
+            'danger'
+
+        );
+
+        let picker = el(
+
+            'div',
+
+            undefined,
+
+            'picker'
+
+        );
+
+        let chips = el(
+
+            'div',
+
+            undefined,
+
+            'chips'
+
+        );
+
+        remove.type = 'button';
+
+        remove.onclick = () => {
+
+            draft.boxes.splice(i, 1);
+
+            renderDraft();
+
+        };
+
+        bar.append(
+
+            el('strong', 'Box ' + (i + 1)),
+
+            remove
+
+        );
+
+        wrap.append(bar, picker, chips);
+
+        dest.append(wrap);
+
+        makePicker(
+
+            picker,
+
+            arr,
+
+            renderDraft
+
+        );
+
+        makeChips(
+
+            chips,
+
+            arr,
+
+            renderDraft
+
+        );
+
+    });
+
+}
+
+
+function openEditor(t) {
+
+    stopAnimation();
+
+    showActual(
+
+        current() && outcomes[selected]?.actual
+
+    );
+
+    editing = t?.id || null;
+
+    draft = {
+
+        products: [
+
+            ...(t?.case.order.products || [])
+
+        ],
+
+        boxes: (t?.expected.boxes || []).map(
+
+            b => [...b]
+
+        )
+
+    };
+
+    $('editorTitle').textContent =
+
+        t ? 'Edit order test' : 'Create order test';
+
+    $('name').value =
+
+        t?.case.order.name || '';
+
+    $('expectedWeight').value =
+
+        t?.expected.weight ?? '';
+
+    $('expectedPrice').value =
+
+        t?.expected.shipping ?? '';
+
+    $('formError').textContent = '';
+
+    renderDraft();
+
+    $('editor').showModal();
+
+}
+
+
+$('addBox').onclick = () => {
+
+    draft.boxes.push([]);
+
+    renderDraft();
+
+};
+
+
+$('form').onsubmit = async ev => {
+
+    ev.preventDefault();
+
+    try {
+
+        let record = {
+
+            id: editing || crypto.randomUUID(),
+
+            case: {
+
+                order: {
+
+                    name: $('name').value.trim(),
+
+                    products: draft.products
+
+                }
+
+            },
+
+            expected: {
+
+                weight: Number(
+
+                    $('expectedWeight').value
+
+                ),
+
+                boxes: draft.boxes,
+
+                shipping: Number(
+
+                    $('expectedPrice').value
+
+                )
+
+            }
+
+        };
+
+        let next = editing
+
+            ? tests.map(
+
+                t => t.id === editing ? record : t
+
+            )
+
+            : [...tests, record];
+
+        await api('/api/tests', next);
+
+        tests = next;
+
+        selected = record.id;
+
+        delete outcomes[selected];
+
+        $('editor').close();
+
+        stopAnimation();
+
+        render();
+
+    } catch (e) {
+
+        $('formError').textContent = e.message;
+
+    }
+
+};
+
+
+$('add').onclick = () => {
+
+    openEditor(null);
+
+};
+
+
+$('edit').onclick = () => {
+
+    openEditor(current());
+
+};
+
+
+$('cancel').onclick = () => {
+
+    $('editor').close();
+
+};
+
+
+$('remove').onclick = async () => {
+
+    if (!current() || !confirm('Delete this test?')) {
+
+        return;
+
+    }
+
+    try {
+
+        let next = tests.filter(
+
+            t => t.id !== selected
+
+        );
+
+        await api('/api/tests', next);
+
+        delete outcomes[selected];
+
+        tests = next;
+
+        selected = tests[0]?.id || null;
+
+        stopAnimation();
+
+        render();
+
+    } catch (e) {
+
+        $('message').textContent = e.message;
+
+    }
+
+};
+
+
+$('runAll').onclick = () => {
+
+    runTests(true);
+
+};
+
+
+$('play').onclick = () => {
+
+    runTests(false);
+
+};
+
+
+$('skip').onclick = () => {
+
+    stopAnimation();
+
+    let a = outcomes[selected]?.actual;
+
+    showActual(a);
+
+    if (a) {
+
+        $('live').textContent =
+
+            'Animation skipped · Actual outputs from solution.py';
+
+    }
+
+};
+
+
+(async () => {
+
+    try {
+
+        tests = await api('/api/tests');
+
+        selected = tests[0]?.id || null;
+
+        render();
+
+    } catch (e) {
+
+        $('message').textContent = e.message;
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

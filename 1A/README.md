@@ -1,65 +1,143 @@
-# The Checkout Challenge: Group 1A
+# The Checkout Challenge
 
-You are in Group 1A (visual testing). In Codespaces, start the application first:
+You are in Group 1A (Visual Testing).
+
+## Getting started
+
+Open the terminal in GitHub Codespaces and run:
 
 ```bash
 cd 1A
 python supermarket.py
 ```
 
-Open port 8000 from the **Ports** tab using **Open in Browser**. Keep the port private and leave the server running. Open `solution.py` in the editor.
+Open the **Ports** tab, find port **8000** and click **Open in Browser**.
 
-## Store rules
+Keep the port private and leave the server running.
 
-1. From 12:00 inclusive until 14:00 exclusive, only customers aged 65 or older may enter. Everyone may enter outside this period.
-
-2. Process the shopping list from first to last. Skip unavailable products individually. Keep the original order and all permitted duplicates in the final basket. Availability is a yes/no flag per product type, not a stock count. No substitutions.
-
-3. Customers must be at least 18 to buy wine. If a customer is younger than 18, skip each wine item and continue shopping.
-
-4. Promotional milk (`promo_milk`) is only for customers aged 65 or older, maximum two units per customer. Skip each promotional milk item that is not allowed, including any units above the limit, and continue shopping. Regular milk (`milk`) has no age or quantity limit.
-
-5. There are exactly three fixed checkouts, all always open. Customers aged 0-17 must use checkout 1 (Children), ages 18-64 must use checkout 2 (Adults), and ages 65 or older must use checkout 3 (Seniors). There are no queues or other checkout restrictions.
-
-6. If the final basket is empty after applying all shopping rules, return `None` instead of a checkout number. Otherwise, select the checkout based on age. A skipped product does not prevent checkout when other products remain.
+Open `solution.py` in the editor.
 
 ## Your task
 
-Implement the three functions in `solution.py`. Do not change their signatures, the data class or the testing infrastructure.
+Implement the three functions in `solution.py`.
 
-| Function | Returns |
+Create your own test cases using the visual testing application.
+Run your tests, identify errors and improve your implementation.
+
+Do not modify the provided data class, function signatures or testing infrastructure.
+
+| Function | Return value |
 |---|---|
-| `can_enter(customer)` | `bool` |
-| `build_basket(customer, available_products)` | Tuple of product IDs in order |
+| `can_enter(customer)` | Boolean |
+| `build_basket(customer, available_products)` | Tuple of product IDs |
 | `choose_checkout(customer, basket)` | Checkout number or `None` |
 
-- `Customer(name, age, arrival_minute, shopping_list)`: time in minutes since midnight (14:00 = 840); shopping list is a tuple of product IDs.
-- Product IDs: `promo_milk`, `bread`, `milk`, `wine`, `apple`, `water`.
-- All inputs are valid: age 0-120, time 0-1439, non-empty name and known product IDs. Lists may be empty. No input validation is required.
-- Each scenario is independent. If entry is denied, the runner skips the other functions and reports an empty basket and `None` checkout.
-- Determine all expected results yourself. A passing test only means actual and expected match.
+### Input data
+
+Each customer has:
+
+- `name`: customer name.
+- `age`: customer age.
+- `arrival_minute`: minutes since midnight (14:00 = 840).
+- `shopping_list`: tuple of requested product IDs.
+
+Available product IDs:
+
+| Product | ID |
+|---|---|
+| Promotional milk | `promo_milk` |
+| Regular milk | `milk` |
+| Bread | `bread` |
+| Wine | `wine` |
+| Apple | `apple` |
+| Water | `water` |
+
+All input data is valid. Customer age is between 0 and 120, arrival time is between 0 and 1439, and all product IDs are known.
+
+Shopping lists and available product lists may be empty.
+
+No input validation is required.
+
+## Store rules
+
+1. **Entry restrictions**
+
+   From 12:00 inclusive until 14:00 exclusive, only customers aged 65 or older may enter the supermarket.
+
+   Everyone may enter outside this period.
+
+2. **Product availability**
+
+   Process the shopping list from first to last.
+
+   Skip unavailable products individually. Preserve the original order and all permitted duplicates in the final basket.
+
+   Product availability is a yes/no flag, not a stock count. No substitutions are allowed.
+
+3. **Wine**
+
+   Customers must be at least 18 years old to buy wine.
+
+   If a customer is younger than 18, skip each wine item and continue shopping.
+
+4. **Promotional milk**
+
+   Only customers aged 65 or older may buy promotional milk (`promo_milk`).
+
+   A customer may buy a maximum of two units of promotional milk.
+
+   Skip any prohibited or excess units and continue shopping.
+
+   Regular milk (`milk`) has no age or quantity restrictions.
+
+5. **Checkout selection**
+
+   There are three checkouts. All are always open.
+
+   | Checkout | Customer type | Age |
+   |---|---|---|
+   | 1 | Children | 0-17 |
+   | 2 | Adults | 18-64 |
+   | 3 | Seniors | 65 or older |
+
+   Customers must use the checkout assigned to their age group.
+
+   There are no queues or other checkout restrictions.
+
+6. **Empty basket**
+
+   If the final basket is empty, return `None` instead of a checkout number.
+
+   Skipping a prohibited product does not prevent checkout if other products remain in the basket.
+
+### Additional information
+
+Each customer scenario is independent.
+
+If entry is denied, the testing system skips shopping and checkout selection. The reported basket is empty and the checkout is `None`.
 
 ## Testing
 
-1. Click **+ Add**, enter a customer, shopping list and available products.
-2. Set expected entry, basket and checkout; click **Save test**.
-3. Save `solution.py`. Select a customer and click **Run & animate**, or use **Run all tests** without animation. **Skip animation** stops the replay.
-4. Compare actual and expected values, improve your code and repeat. Tests are saved in `my_tests.json`.
+1. Click **+ Add** to create a customer test.
+2. Enter the customer details, shopping list and available products.
+3. Define the expected entry, final basket and checkout.
+4. Click **Save test**.
+5. Save your changes to `solution.py`.
+6. Select a customer and click **Run & animate**.
+7. Compare the expected and actual results.
+8. Improve your implementation and repeat.
 
-## Finish
+You can also use:
 
-Work independently using only your assigned tool.
+- **Run all tests** to execute all saved tests without animation.
+- **Skip animation** to stop the animation.
+- **Edit** to modify an existing test.
+- **Delete** to remove a test.
 
-At the time limit, save your work and stop editing. The instructor will make `finish.py` available at the repository root.
+Your tests are automatically saved in `my_tests.json`.
 
-From the `1A` folder, run:
+A passing test means that the actual result matches your expected result. It does not guarantee that your expectations are correct.
 
-```bash
-python ../finish.py
-```
+Determine the expected results yourself.
 
-Show the terminal results to the instructor.
-
-A detailed report is saved locally as `results.json`; nothing is uploaded.
-
-Do not edit your submission after evaluation.
+Work independently and use only your assigned testing method.
