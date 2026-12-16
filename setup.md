@@ -48,7 +48,7 @@ have access to the other group's testing tool.
 
 ## Group 1A: Visual testing
 
-Participants implement the four functions in solution.py.
+Participants implement three functions in solution.py.
 
 They create customer test cases using the graphical application.
 
@@ -66,9 +66,9 @@ Keep port visibility Private.
 Participants can:
 
 - Create customer scenarios.
+- Configure customer age and arrival time.
 - Configure shopping lists.
 - Configure product availability.
-- Configure queues at the three fixed checkouts.
 - Specify expected results.
 - Run individual tests with animation.
 - Skip animations.
@@ -81,7 +81,7 @@ No completed test cases are provided.
 
 ## Group 1B: Traditional testing
 
-Participants implement the same four functions in solution.py.
+Participants implement the same three functions in solution.py.
 
 They create customer test cases manually in test_solution.py.
 
@@ -145,6 +145,9 @@ python finish.py
 6. Record the results.
 7. Do not allow further changes to submissions.
 
+Keep the submitted solutions and tests for verification
+if possible.
+
 ## Evaluation metrics
 
 ### Code correctness
@@ -158,14 +161,15 @@ the participant's implementation.
 | Product availability and order | 5 |
 | Wine restrictions | 5 |
 | Promotional milk | 6 |
-| Checkout eligibility | 8 |
-| Queue selection | 6 |
+| Checkout selection | 14 |
 | Integration | 4 |
 | Total | 40 |
 
 Code correctness score:
 
 Passed hidden tests / 40 * 100
+
+Each passed check is worth one point.
 
 ### Test effectiveness
 
@@ -259,13 +263,16 @@ or enforce supermarket business rules.
 
 Each customer scenario is independent.
 
-The three checkouts are fixed:
+There are exactly three fixed checkouts:
 
-- Checkout 1: Children.
-- Checkout 2: Adults.
-- Checkout 3: Seniors.
+- Checkout 1: Children, ages 0-17.
+- Checkout 2: Adults, ages 18-64.
+- Checkout 3: Seniors, ages 65 and older.
 
-Only queue contents can be configured.
+All checkouts are always open.
+
+There are no queues, checkout configurations
+or eligible checkout lists.
 
 The evaluator is not a security sandbox.
 Run participant code only in an appropriate environment.

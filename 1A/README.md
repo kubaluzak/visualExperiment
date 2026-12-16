@@ -2,8 +2,8 @@
 
 ## Your task
 
-Implement the four functions in `solution.py`. Create your own tests,
-run them and improve your implementation.
+Implement the three functions in `solution.py`.
+Create your own tests, run them and improve your implementation.
 
 Do not change the supplied data classes, function signatures
 or testing infrastructure.
@@ -16,56 +16,44 @@ or testing infrastructure.
 
 2. Skip unavailable products. Keep the order and duplicates
    of the remaining products.
-   Availability is a yes/no flag per product type, not a stock count.
-   No substitutions.
+   Availability is a yes/no flag per product type,
+   not a stock count. No substitutions.
 
 3. Customers must be at least 18 to buy wine.
 
-4. Promotional milk (`promo_milk`) is only for customers aged 65
-   or older, maximum two units per customer.
+4. Promotional milk (`promo_milk`) is only for customers
+   aged 65 or older, maximum two units per customer.
    Regular milk (`milk`) has no age or quantity limit.
 
-5. There are exactly three fixed checkouts:
-
-   | Checkout | Name | Eligible customers |
-   |---|---|---|
-   | 1 | Children | Ages 0–17 and seniors |
-   | 2 | Adults | Ages 18–64 and seniors |
-   | 3 | Seniors | Ages 65 and older |
-
-   Customers aged 65 or older can use any of the three checkouts.
+5. There are exactly three fixed checkouts.
    All three checkouts are always open.
-   There are no basket-size or product-type restrictions at checkouts.
 
-6. A customer with an empty basket cannot use any checkout.
+   | Checkout | Name | Customer age |
+   |---|---|---|
+   | 1 | Children | 0-17 |
+   | 2 | Adults | 18-64 |
+   | 3 | Seniors | 65 or older |
 
-7. Choose the eligible checkout with the fewest total items waiting
-   to be scanned, not the fewest waiting people.
-   If tied, choose the lower checkout number.
-   If there are no eligible checkouts, return `None`.
+   Customers must use the checkout assigned to their age group.
+   There are no queues or other checkout restrictions.
+
+6. If the final basket is empty, return `None`
+   instead of a checkout number.
 
 ## Data and functions
 
 ### Customer
 
-`Customer(name, age, arrival_minute, shopping_list)`
+```python
+Customer(name, age, arrival_minute, shopping_list)
+```
 
 - `name`: customer name.
 - `age`: age from 0 to 120.
-- `arrival_minute`: minutes since midnight (14:00 = 840).
+- `arrival_minute`: minutes since midnight.
 - `shopping_list`: tuple of product IDs.
 
-### Checkout
-
-`Checkout(number, queue)`
-
-- `number`: 1, 2 or 3.
-- `queue`: tuple of remaining item counts.
-
-A queue of `(4, 2)` means two waiting people with six items in total.
-An empty tuple `()` means nobody is waiting.
-
-All scenarios supply checkouts 1, 2, 3 in that order.
+For example, 14:00 is represented as 840 minutes.
 
 ### Products
 
@@ -84,21 +72,20 @@ All scenarios supply checkouts 1, 2, 3 in that order.
 |---|---|
 | `can_enter(customer)` | Boolean |
 | `build_basket(customer, available_products)` | Tuple of product IDs, in order |
-| `eligible_checkouts(customer, basket, checkouts)` | Tuple of original eligible checkout objects |
-| `choose_checkout(checkouts)` | Checkout number or `None` |
+| `choose_checkout(customer, basket)` | Checkout number or `None` |
 
-The order of eligible checkouts does not matter.
+The runner calls the three functions in order.
 
-The runner calls the four functions in order.
 When entry is denied, shopping does not run.
-The reported basket and eligible checkouts are empty,
-and selection is `None`.
+The reported basket is empty and the selected checkout is None.
 
-`choose_checkout` receives only eligible checkouts.
+The choose_checkout function receives the customer
+and their final basket.
 
-Every scenario is independent: products and queues reset.
+Every scenario is independent.
+Product availability resets for every customer.
 
-Determine all four expected outputs yourself.
+Determine all three expected outputs yourself.
 The testing tool does not calculate the correct answer for you.
 
 Create as many tests as you need.
@@ -118,7 +105,7 @@ Find port 8000 and select **Open in Browser**.
 
 Keep the port private and the server running.
 
-Edit `solution.py` in the editor.
+Open `solution.py` in the editor.
 
 ## Create and run tests
 
@@ -127,20 +114,16 @@ Edit `solution.py` in the editor.
 2. Enter the customer name, age, arrival time,
    shopping list and available products.
 
-3. Set the queues for the three fixed checkouts.
-   Enter positive counts separated by commas.
-   Leave the queue blank if nobody is waiting.
-
-4. Define your expected results:
+3. Define your expected results:
    - Whether the customer can enter.
-   - Final basket, preserving product order.
-   - Eligible checkout numbers.
-   - Selected checkout number or None.
+   - Expected final basket.
+   - Expected selected checkout.
 
-5. Click **Save test**.
+4. Click **Save test**.
 
-6. Save `solution.py`, select a customer
-   and click **Run & animate**.
+5. Save your changes to `solution.py`.
+
+6. Select a customer and click **Run & animate**.
 
 7. Inspect the expected and actual outputs.
 

@@ -12,14 +12,9 @@ class MyTests(unittest.TestCase):
     #         'customer': {'name': ..., 'age': ..., 'arrival_minute': ...,
     #                      'shopping_list': (...)},
     #         'available_products': (...),
-    #         'checkouts': (
-    #             {'number': 1, 'queue': (...)},
-    #             {'number': 2, 'queue': (...)},
-    #             {'number': 3, 'queue': (...)},
-    #         ),
     #     }
     #     expected = {'entry': ..., 'basket': [...],
-    #                 'eligible': [...], 'checkout': ...}
+    #                 'checkout': ...}
     #     assert_case(self, case, expected)
     pass
 

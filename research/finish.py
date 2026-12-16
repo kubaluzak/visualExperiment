@@ -20,10 +20,7 @@ class Customer:
     age: int
     arrival_minute: int
     shopping_list: tuple[str, ...]
-@dataclass(frozen=True)
-class Checkout:
-    number: int
-    queue: tuple[int, ...]
+
 
 def can_enter(customer):
     return not (720 <= customer.arrival_minute < 840) or customer.age >= 65
@@ -43,18 +40,14 @@ def build_basket(customer, available_products):
         basket.append(product)
     return tuple(basket)
 
-def eligible_checkouts(customer, basket, checkouts):
+def choose_checkout(customer, basket):
     if not basket:
-        return ()
-    if customer.age >= 65:
-        return tuple(checkouts)
-    target = 1 if customer.age < 18 else 2
-    return tuple(q for q in checkouts if q.number == target)
-
-def choose_checkout(checkouts):
-    if not checkouts:
         return None
-    return min(checkouts, key=lambda q: (sum(q.queue), q.number)).number
+    if customer.age >= 65:
+        return 3
+    if customer.age < 18:
+        return 1
+    return 2
 '''
 
 # Each mutation changes exactly one behavior. No solutions are shown by the normal output.
@@ -67,42 +60,34 @@ MUTATIONS = [
     ('order_changed', 'return tuple(basket)', 'return tuple(sorted(basket))'),
     ('duplicates_removed', 'return tuple(basket)', 'return tuple(dict.fromkeys(basket))'),
     ('wine_unrestricted', "if product == 'wine' and customer.age < 18:", 'if False:'),
-    ('wine_age_strict', 'customer.age < 18:', 'customer.age <= 18:'),
+    ('wine_age_strict', "if product == 'wine' and customer.age < 18:", "if product == 'wine' and customer.age <= 18:"),
     ('promo_age_ignored', 'customer.age < 65 or promo >= 2', 'promo >= 2'),
     ('promo_limit_three', 'promo >= 2', 'promo >= 3'),
     ('promo_limit_one', 'promo >= 2', 'promo >= 1'),
-    ('empty_basket_allowed', 'if not basket:\n        return ()', 'if False:\n        return ()'),
-    ('senior_only_third', 'return tuple(checkouts)', 'return tuple(q for q in checkouts if q.number == 3)'),
+    ('empty_basket_allowed', 'if not basket:\n        return None', 'if False:\n        return None'),
+    ('senior_wrong_checkout', 'return 3', 'return 2'),
     ('senior_age_strict', 'if customer.age >= 65:', 'if customer.age > 65:'),
-    ('child_age_inclusive', 'target = 1 if customer.age < 18 else 2', 'target = 1 if customer.age <= 18 else 2'),
-    ('adult_all_checkouts', 'return tuple(q for q in checkouts if q.number == target)', 'return tuple(q for q in checkouts if q.number == target or (target == 2 and q.number == 1))'),
-    ('queue_people_not_items', 'sum(q.queue)', 'len(q.queue)'),
-    ('ties_higher_number', '(sum(q.queue), q.number)', '(sum(q.queue), -q.number)'),
-    ('first_checkout', 'min(checkouts, key=lambda q: (sum(q.queue), q.number)).number', 'checkouts[0].number'),
+    ('child_age_inclusive', 'if customer.age < 18:', 'if customer.age <= 18:'),
+    ('child_wrong_checkout', 'return 1', 'return 2'),
+    ('adult_wrong_checkout', 'return 2', 'return 1'),
+    ('child_age_too_low', 'if customer.age < 18:', 'if customer.age < 17:'),
+    ('senior_age_too_low', 'if customer.age >= 65:', 'if customer.age >= 64:'),
 ]
 PRODUCTS = ('promo_milk', 'bread', 'milk', 'wine', 'apple', 'water')
 
 
 def hidden_checks(m):
-    C, Q = m.Customer, m.Checkout
+    C = m.Customer
     def c(age, minute=900, items=()): return C('Hidden', age, minute, tuple(items))
-    def q(n, queue=()): return Q(n, tuple(queue))
     def entry(age, minute): return m.can_enter(c(age, minute))
     def basket(age, items, available=PRODUCTS): return tuple(m.build_basket(c(age, items=items), tuple(available)))
-    def elig(age, items, qs):
-        options = m.eligible_checkouts(c(age), tuple(items), tuple(qs))
-        if any(not any(o is a for a in qs) for o in options):
-            raise AssertionError('Expected original checkout objects')
-        return sorted(o.number for o in options)
-    def choose(qs): return m.choose_checkout(tuple(qs))
-    base = (q(1), q(2), q(3))
-    def integration(age, minute, items, available, qs):
+    def choose(age, items): return m.choose_checkout(c(age), tuple(items))
+    def integration(age, minute, items, available):
         from testing import run_case
         return run_case({'customer': {'name':'Hidden', 'age':age, 'arrival_minute':minute, 'shopping_list':items},
-                         'available_products':available,
-                         'checkouts':[{'number':v.number,'queue':v.queue} for v in qs]}, m)
-    def result(entry, basket, eligible, checkout):
-        return dict(entry=entry,basket=list(basket),eligible=eligible,checkout=checkout)
+                         'available_products':available}, m)
+    def result(entry, basket, checkout):
+        return dict(entry=entry,basket=list(basket),checkout=checkout)
     checks = [
         # 6 entry checks
         (lambda: entry(64,720), False),
@@ -130,27 +115,26 @@ def hidden_checks(m):
         (lambda: basket(66,['promo_milk','bread','promo_milk','milk','promo_milk']), ('promo_milk','bread','promo_milk','milk')),
         (lambda: basket(80,['promo_milk','milk','milk','milk'],['milk']), ('milk','milk','milk')),
         (lambda: basket(10,['milk','milk','milk','milk']), ('milk','milk','milk','milk')),
-        # 8 eligibility checks
-        (lambda: elig(70,[],base), []),
-        (lambda: elig(0,['bread'],base), [1]),
-        (lambda: elig(17,['milk','bread','apple'],base), [1]),
-        (lambda: elig(18,['milk']*4,base), [2]),
-        (lambda: elig(64,['wine'],base), [2]),
-        (lambda: elig(65,['milk'],base), [1,2,3]),
-        (lambda: elig(80,['wine'],base), [1,2,3]),
-        (lambda: elig(30,[],base), []),
-        # 6 queue checks
-        (lambda: choose([]), None),
-        (lambda: choose([q(3,queue=(9,))]), 3),
-        (lambda: choose([q(1,queue=(8,)),q(2,queue=(2,2))]), 2),
-        (lambda: choose([q(3,queue=(1,3)),q(1,queue=(4,))]), 1),
-        (lambda: choose([q(2,queue=(1,)),q(1,queue=())]), 1),
-        (lambda: choose([q(3,queue=(2,2)),q(2,queue=(1,1,1,1))]), 2),
+        # 14 checkout checks
+        (lambda: choose(0,['bread']), 1),
+        (lambda: choose(10,['milk']), 1),
+        (lambda: choose(17,['apple']), 1),
+        (lambda: choose(18,['wine']), 2),
+        (lambda: choose(30,['bread']), 2),
+        (lambda: choose(64,['milk']), 2),
+        (lambda: choose(65,['milk']), 3),
+        (lambda: choose(120,['wine']), 3),
+        (lambda: choose(17,[]), None),
+        (lambda: choose(18,[]), None),
+        (lambda: choose(65,[]), None),
+        (lambda: choose(17,['bread']*4), 1),
+        (lambda: choose(30,['milk']*5), 2),
+        (lambda: choose(70,['promo_milk','wine','bread']), 3),
         # 4 integration checks
-        (lambda: integration(64,750,['apple'],PRODUCTS,base), result(False,[],[],None)),
-        (lambda: integration(17,719,['wine','milk','promo_milk','water'],['wine','milk','promo_milk'],(q(1,(8,)),q(2,(2,)),q(3))), result(True,['milk'],[1],1)),
-        (lambda: integration(65,720,['promo_milk','promo_milk','promo_milk','milk'],PRODUCTS,(q(1,(3,)),q(2,()),q(3,(5,)))), result(True,['promo_milk','promo_milk','milk'],[1,2,3],2)),
-        (lambda: integration(18,840,['wine','apple'],PRODUCTS,base), result(True,['wine','apple'],[2],2)),
+        (lambda: integration(64,750,['apple'],PRODUCTS), result(False,[],None)),
+        (lambda: integration(17,719,['wine','milk','promo_milk','water'],['wine','milk','promo_milk']), result(True,['milk'],1)),
+        (lambda: integration(65,720,['promo_milk','promo_milk','promo_milk','milk'],PRODUCTS), result(True,['promo_milk','promo_milk','milk'],3)),
+        (lambda: integration(18,840,['wine','apple'],[]), result(True,[],None)),
     ]
     scores=[]
     for operation, expected in checks:
