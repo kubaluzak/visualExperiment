@@ -1,4 +1,3 @@
-"""Shared scenario runner. Contains no reference answers or store rules."""
 import json
 import sys
 import unittest

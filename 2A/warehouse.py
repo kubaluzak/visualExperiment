@@ -1,4 +1,3 @@
-"""Local web interface. Start with: python warehouse.py"""
 import json
 import os
 import subprocess

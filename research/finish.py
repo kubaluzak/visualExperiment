@@ -1,9 +1,4 @@
-"""Instructor-only evaluator. Release to participants AFTER they stop editing.
-Run from a group folder: python ../finish.py
-Or from the repository root: python finish.py 1A (or 1B).
-No third-party packages required. Executes local Python code, not a security sandbox.
-Saves a local report first, then optionally submits it to the configured Supabase function.
-"""
+
 import argparse
 import contextlib
 import io
@@ -24,7 +19,6 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 
-# Paste the Edge Function URL here. Never paste the shared password or API keys.
 RESULTS_URL = "https://fkfahzydqbznywblcebq.supabase.co/functions/v1/submit-result"
 
 REFERENCE = '''from dataclasses import dataclass
@@ -64,7 +58,6 @@ def choose_checkout(customer, basket):
     return 2
 '''
 
-# Each mutation changes exactly one behavior. No solutions are shown by the normal output.
 MUTATIONS = [
     ('start_exclusive', '720 <= customer.arrival_minute', '720 < customer.arrival_minute'),
     ('end_inclusive', 'customer.arrival_minute < 840', 'customer.arrival_minute <= 840'),

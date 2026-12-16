@@ -13,6 +13,10 @@ class MyTests(unittest.TestCase):
     #     assert_case(self, case, expected)
     pass
 
+    def test_my_scenario(self):
+        case = {'order': {'name': ..., 'products': (...)}}
+        expected = {'weight': ..., 'boxes': [...], 'shipping': ...}
+        assert_case(self, case, expected)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

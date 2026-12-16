@@ -1,4 +1,3 @@
-"""Shared scenario runner. No reference answers or packing rules."""
 import json
 import math
 import sys

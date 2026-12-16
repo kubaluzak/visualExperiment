@@ -1,4 +1,3 @@
-"""Local web interface. Start with: python supermarket.py"""
 import json
 import os
 import subprocess

@@ -1,9 +1,4 @@
-"""Instructor-only evaluator. Release to participants AFTER they stop editing.
-Run from a group folder: python ../research/finish2.py
-Or from the repository root: python research/finish2.py 2A (or 2B).
-No third-party packages required. Executes local Python code, not a security sandbox.
-Saves a local report first, then optionally submits it to the configured Supabase function.
-"""
+
 import argparse
 import contextlib
 import io
@@ -24,7 +19,6 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 
-# Paste the Edge Function URL here. Never paste the shared password or API keys.
 RESULTS_URL = "https://fkfahzydqbznywblcebq.supabase.co/functions/v1/submit-result"
 
 REFERENCE = '''from dataclasses import dataclass
