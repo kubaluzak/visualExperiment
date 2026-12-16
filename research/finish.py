@@ -2,10 +2,18 @@
 Run from a group folder: python ../finish.py
 Or from the repository root: python finish.py 1A (or 1B).
 No third-party packages required. Executes local Python code, not a security sandbox.
+Saves a local report first, then optionally submits it to the configured Supabase function.
 """
 import argparse
 import contextlib
 import io
+import getpass
+import math
+import re
+import warnings
+import urllib.error
+import urllib.parse
+import urllib.request
 import json
 import os
 from pathlib import Path
@@ -15,6 +23,9 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
+
+# Paste the Edge Function URL here. Never paste the shared password or API keys.
+RESULTS_URL = "https://fkfahzydqbznywblcebq.supabase.co/functions/v1/submit-result"
 
 REFERENCE = '''from dataclasses import dataclass
 @dataclass(frozen=True)
@@ -257,7 +268,7 @@ def evaluate(folder):
     missing = [f for f in required if not (folder/f).is_file()]
     if missing:
         raise SystemExit('Missing files: ' + ', '.join(missing))
-    # Local snapshot only; neither source code nor results are transmitted.
+    # Snapshot included in the local report and, if enabled, the submitted report.
     snapshot = {f: (folder/f).read_text(encoding='utf-8') for f in ('solution.py', test_file)}
     with tempfile.TemporaryDirectory(prefix='checkout_eval_') as tmp:
         work = Path(tmp)
@@ -290,7 +301,7 @@ def evaluate(folder):
             cat['total'] += 1
             cat['passed'] += int(check['passed'])
         return {
-            'version': 'V6', 'task': 'supermarket',
+            'version': 'V7', 'task': 'supermarket',
             'group': '1A' if mode == 'ui' else '1B',
             'timestamp_utc': datetime.now(timezone.utc).isoformat(),
             'hidden': {'passed': sum(c['passed'] for c in checks) if 'error' not in actual else None,
@@ -368,7 +379,7 @@ def print_report(report, details=False):
     print('Legend: + pass, - fail, E error, S skipped, ? unavailable')
     if m['detected']:
         print('Detected mutation IDs: ' + ', '.join(c['id'] for c in m['checks'] if c['status']=='DETECTED'))
-    print('Local report: results.json | No upload')
+    print('Local report: results.json')
     print('='*72)
     if details:
         print('\nFAILED HIDDEN CHECKS')
@@ -383,29 +394,137 @@ def print_report(report, details=False):
             print(f"P{i:02d} {n}: reference={ref.get(n,'?')}; own={own_tests.get(n,'?')}")
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward a password or report to a redirected URL."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def configured_url():
+    try:
+        u = urllib.parse.urlsplit(RESULTS_URL)
+        return (
+            u.scheme == 'https' and bool(u.hostname)
+            and u.hostname != 'your-project.supabase.co'
+            and not u.username and not u.password
+            and not u.query and not u.fragment
+            and u.path == '/functions/v1/submit-results'
+        )
+    except ValueError:
+        return False
+
+
+def valid_id(value):
+    return isinstance(value, str) and re.fullmatch(r'[A-Z0-9_-]{1,30}', value) is not None
+
+
+def submit_report(report):
+    """Return (success, message). Never store or print the shared password."""
+    if not configured_url():
+        return False, 'Set RESULTS_URL in finish.py first.'
+    if not valid_id(report.get('participant_id')):
+        return False, 'Missing or invalid participant ID.'
+    print('Submission includes scores, test details, solution and own tests.')
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', getpass.GetPassWarning)
+            password = getpass.getpass('Experiment password: ')
+    except (EOFError, KeyboardInterrupt, OSError, getpass.GetPassWarning):
+        return False, 'Password entry cancelled or hidden input unavailable.'
+    if not password:
+        return False, 'No password entered.'
+    try:
+        data = json.dumps({'password': password, 'report': report},
+                          ensure_ascii=False, allow_nan=False).encode('utf-8')
+        if len(data) > 1000000:
+            return False, 'Report exceeds server limit (1 MB).'
+        request = urllib.request.Request(
+            RESULTS_URL, data=data,
+            headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+            method='POST'
+        )
+        with urllib.request.build_opener(NoRedirect()).open(request, timeout=20) as response:
+            result = json.loads(response.read(65536).decode('utf-8'))
+            if response.status == 200 and isinstance(result, dict) and result.get('success') is True:
+                return True, 'Results successfully submitted to Supabase.'
+            return False, 'Server did not confirm the submission.'
+    except urllib.error.HTTPError as exc:
+        messages = {
+            400: 'Server rejected the report format or values.',
+            401: 'Unauthorized. Check the Edge Function JWT setting.',
+            403: 'Invalid experiment password.',
+            404: 'Edge Function not found. Check RESULTS_URL.',
+            409: 'A report already exists for this participant and task. Ask the instructor to verify it.',
+            413: 'Report too large.',
+            429: 'Too many requests. Try again later.',
+            500: 'Server/database error. Ask the instructor.'
+        }
+        return False, messages.get(exc.code, f'HTTP {exc.code}: submission not confirmed.')
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return False, 'Connection failed or timed out. Submission not confirmed.'
+    except (ValueError, TypeError):
+        return False, 'Invalid report or server response.'
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Local, instructor-only checkout evaluator')
+    parser = argparse.ArgumentParser(description='Instructor-only checkout evaluator with optional Supabase submission')
     parser.add_argument('group', nargs='?', choices=['1A','1B'])
     parser.add_argument('--participant', help='Anonymous participant ID')
     parser.add_argument('--minutes', type=float, help='Measured completion time in minutes')
     parser.add_argument('--details', action='store_true', help='Print additional test details')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--local-only', action='store_true', help='Evaluate and save locally without upload')
+    modes.add_argument('--retry-upload', action='store_true', help='Submit existing results.json without evaluating again')
     args = parser.parse_args()
     folder = resolve_group(args.group)
-    report = evaluate(folder)
-    report.update(participant_id=args.participant, minutes=args.minutes)
-    # Stable mapping between console IDs and original unittest identifiers.
-    tests = report['participant_tests']
-    names = sorted(set(tests['on_reference'].get('tests', {})) | set(tests['on_own_solution'].get('tests', {})))
-    tests['identifiers'] = {f'P{i:02d}': name for i, name in enumerate(names,1)}
     path = folder/'results.json'
-    path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding='utf-8')
-    print_report(report,args.details)
-    print(f'Saved locally: {path}')
+    if args.minutes is not None and (not math.isfinite(args.minutes) or not 0 <= args.minutes <= 1440):
+        parser.error('--minutes must be between 0 and 1440')
+    if args.retry_upload:
+        if args.participant is not None or args.minutes is not None:
+            parser.error('--retry-upload uses the original participant ID and time')
+        try:
+            report = json.loads(path.read_text(encoding='utf-8'))
+            if not isinstance(report, dict) or report.get('group') != ('1A' if (folder/'my_tests.json').exists() else '1B'):
+                raise ValueError('Wrong report group')
+        except (OSError, ValueError):
+            raise SystemExit('Cannot read the existing group results.json.')
+        print(f'Using existing report: {path}')
+    else:
+        participant = args.participant
+        if participant is None and not args.local_only and configured_url():
+            try:
+                participant = input('Anonymous participant ID (e.g. A01): ').strip()
+            except (EOFError, KeyboardInterrupt):
+                raise SystemExit('Participant ID entry cancelled.')
+        if participant is not None:
+            participant = participant.strip().upper()
+            if not valid_id(participant):
+                parser.error('Participant ID must contain 1-30 letters, digits, underscores or hyphens')
+        report = evaluate(folder)
+        report.update(participant_id=participant, minutes=args.minutes)
+        # Stable mapping between console IDs and original unittest identifiers.
+        tests = report['participant_tests']
+        names = sorted(set(tests['on_reference'].get('tests', {})) | set(tests['on_own_solution'].get('tests', {})))
+        tests['identifiers'] = {f'P{i:02d}': name for i, name in enumerate(names,1)}
+        path.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+        print_report(report,args.details)
+        print(f'Saved locally: {path}')
+    if args.local_only:
+        print('[LOCAL ONLY] No upload attempted.')
+    else:
+        ok, message = submit_report(report)
+        print(('[OK] ' if ok else '[NOT CONFIRMED] ') + message)
+        if not ok:
+            print('Local report preserved. After instructor approval, use --retry-upload.')
+            print('Show results to the instructor. Do not edit your submission.')
+            return 1
     print('Show results to the instructor. Do not edit your submission.')
+    return 0
 
 
 if __name__ == '__main__':
     if len(sys.argv)==3 and sys.argv[1]=='--worker':
         worker(sys.argv[2])
     else:
-        main()
+        sys.exit(main())
