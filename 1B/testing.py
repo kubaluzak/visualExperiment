@@ -5,7 +5,6 @@ import unittest
 from pathlib import Path
 
 PRODUCTS = ('promo_milk', 'bread', 'milk', 'wine', 'apple', 'water')
-KINDS = ('regular', 'express', 'priority')
 FIELDS = ('entry', 'basket', 'eligible', 'checkout')
 
 
@@ -17,9 +16,9 @@ def validate_case(case):
     for items in (c['shopping_list'], case['available_products']):
         assert isinstance(items, (list, tuple)) and all(p in PRODUCTS for p in items), 'Invalid products'
     cs = case['checkouts']
-    assert len(cs) == 3 and {q['number'] for q in cs} == {1, 2, 3}, 'Use checkout numbers 1, 2, 3'
+    assert len(cs) == 3 and [q['number'] for q in cs] == [1, 2, 3], 'Use checkout numbers 1, 2, 3 in that order'
     for q in cs:
-        assert type(q['number']) is int and q['kind'] in KINDS and type(q['is_open']) is bool, 'Invalid checkout'
+        assert set(q) == {'number', 'queue'} and type(q['number']) is int, 'Invalid checkout'
         assert isinstance(q['queue'], (list, tuple)) and all(type(n) is int and n >= 1 for n in q['queue']), 'Queue values must be positive integers'
 
 

@@ -13,9 +13,9 @@ class MyTests(unittest.TestCase):
     #                      'shopping_list': (...)},
     #         'available_products': (...),
     #         'checkouts': (
-    #             {'number': 1, 'kind': ..., 'is_open': ..., 'queue': (...)},
-    #             {'number': 2, 'kind': ..., 'is_open': ..., 'queue': (...)},
-    #             {'number': 3, 'kind': ..., 'is_open': ..., 'queue': (...)},
+    #             {'number': 1, 'queue': (...)},
+    #             {'number': 2, 'queue': (...)},
+    #             {'number': 3, 'queue': (...)},
     #         ),
     #     }
     #     expected = {'entry': ..., 'basket': [...],

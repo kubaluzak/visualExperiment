@@ -1,42 +1,278 @@
-# Instructor setup: Checkout Experiment
+# Checkout Experiment - Instructor Setup
 
-## Repository layout
+## Experiment objective
 
-Create a GitHub repository with the `.devcontainer`, `1A` and `1B` folders as supplied. Do NOT upload `researcher/finish.py` before the experiment. Prefer two separate repositories if you want to avoid participants switching tools: copy the appropriate group folder and the same `.devcontainer` into each repo. No external Python dependencies.
+Compare visual test case creation with traditional Python testing
+in terms of implementation correctness and testing effectiveness.
 
-Each participant creates their own private Codespace. Do not share Codespace sessions. Pilot the setup on both group variants before the session.
+## Repository structure
 
-## Group 1A
+```text
+Checkout-Experiment/
+    .devcontainer/
+        devcontainer.json
 
-1. Open a terminal in Codespaces, run `cd 1A` and `python supermarket.py`.
-2. Open port 8000 in the Ports tab (keep visibility Private). Leave the server running; open a second terminal if needed.
-3. Read README.md and edit only solution.py. In the web UI, add your own customers, set expected results, save tests, run one with animation or run all without animation. Save Python changes before running. Tests are saved to my_tests.json. No cases are provided at the start.
+    1A/
+        README.md
+        solution.py
+        testing.py
+        supermarket.py
+        index.html
+        my_tests.json
 
-## Group 1B
+    1B/
+        README.md
+        solution.py
+        testing.py
+        test_solution.py
+```
 
-1. Open a terminal, run `cd 1B`.
-2. Read README.md and edit only solution.py and test_solution.py. Copy the commented test skeleton for each scenario and fill in the values. One test method = one full customer scenario. Use `assert_case(self, case, expected)`.
-3. Run `python -m unittest -v` to run the test suite. Save changes first.
+Keep the following file outside the participant repository:
 
-## End of experiment
+```text
+researcher/
+    finish.py
+```
 
-Use the same time limit for both groups. Record participant ID, group, prior Python/testing experience, and time separately. When time ends, ask participants to stop editing and save their files. Then distribute `researcher/finish.py` (e.g. share the file after the timed phase; participants copy it into their group folder). If using a repository for distribution, avoid commands that overwrite participants' work. Run in the group folder: `python finish.py`. Record the four printed metrics on paper. Keep solution and tests for verification if possible. No server or database is needed for assessment. The evaluator is not tamper-proof; supervision is required. Do not let participants revise code after seeing final results.
+Do not distribute finish.py before the end of the experiment.
 
-- Hidden score: 40 checks on participant solution (entry 6, availability/order 5, wine 5, promo 6, eligibility 8, queue choice 6, integration 4). Each check is one point.
-- Created tests: unittest methods actually executed, one per scenario. UI saves one test per customer.
-- Valid tests: participant tests passing on the reference solution. Invalid tests do not count toward mutation detection.
-- Mutation score: 20 single-fault reference variants, one point per variant detected by at least one valid participant test. Timeouts/infrastructure errors are reported as unscored rather than counted as detections. No tests means 0/20.
-- Compare participant-level results by group; do not combine the two main scores. This compares visual test authoring + visualization versus code-based authoring, not animation alone.
+Prefer two separate repositories if participants should not
+have access to the other group's testing tool.
 
-## Paper record
+## Environment
 
-| ID | Group | Hidden /40 | Mutations /20 | Created | Valid | Time (min) | Prior experience |
+- GitHub Codespaces.
+- Python 3.10 or later.
+- No external Python dependencies.
+- Each participant uses their own Codespace.
+
+## Group 1A: Visual testing
+
+Participants implement the four functions in solution.py.
+
+They create customer test cases using the graphical application.
+
+Start the application:
+
+```bash
+cd 1A
+python supermarket.py
+```
+
+Open port 8000 in the Ports tab.
+
+Keep port visibility Private.
+
+Participants can:
+
+- Create customer scenarios.
+- Configure shopping lists.
+- Configure product availability.
+- Configure queues at the three fixed checkouts.
+- Specify expected results.
+- Run individual tests with animation.
+- Skip animations.
+- Run all tests without animation.
+- Inspect expected and actual results.
+
+Tests are automatically saved to my_tests.json.
+
+No completed test cases are provided.
+
+## Group 1B: Traditional testing
+
+Participants implement the same four functions in solution.py.
+
+They create customer test cases manually in test_solution.py.
+
+Navigate to the assigned folder:
+
+```bash
+cd 1B
+```
+
+Run the tests:
+
+```bash
+python -m unittest -v
+```
+
+Participants use the provided test skeleton and assert_case helper.
+
+One test method represents one complete customer scenario.
+
+No completed test cases are provided.
+
+## Experimental procedure
+
+Suggested schedule:
+
+| Stage | Duration |
+|---|---:|
+| Environment setup | 5 minutes |
+| Reading instructions | 5 minutes |
+| Implementation and testing | 30 minutes |
+| Final evaluation | 2 minutes |
+| Questionnaire | 3 minutes |
+
+Total duration: 45 minutes.
+
+Use the same time limit for both groups.
+
+Assign participants randomly, taking prior Python
+and testing experience into consideration.
+
+Participants should work independently and use
+only their assigned testing tool.
+
+Apply the same rules regarding external resources,
+AI tools and instructor assistance to both groups.
+
+## Final evaluation
+
+When the time limit expires:
+
+1. Ask participants to stop editing.
+2. Ask participants to save their files.
+3. Distribute finish.py.
+4. Ask participants to place it in their assigned folder.
+5. Ask participants to run:
+
+```bash
+python finish.py
+```
+
+6. Record the results.
+7. Do not allow further changes to submissions.
+
+## Evaluation metrics
+
+### Code correctness
+
+The evaluator runs 40 hidden checks against
+the participant's implementation.
+
+| Category | Checks |
+|---|---:|
+| Entry restrictions | 6 |
+| Product availability and order | 5 |
+| Wine restrictions | 5 |
+| Promotional milk | 6 |
+| Checkout eligibility | 8 |
+| Queue selection | 6 |
+| Integration | 4 |
+| Total | 40 |
+
+Code correctness score:
+
+Passed hidden tests / 40 * 100
+
+### Test effectiveness
+
+The evaluator uses 20 intentionally faulty versions
+of the reference implementation.
+
+Participant tests are first executed against
+the correct reference implementation.
+
+Only tests that pass on the reference implementation
+are used for mutation detection.
+
+A mutation is detected if at least one valid
+participant test detects the intentional fault.
+
+Mutation score:
+
+Detected mutations / 20 * 100
+
+Timeouts and infrastructure errors are reported
+as unscored rather than counted as detections.
+
+### Additional metrics
+
+- Number of created tests.
+- Number of valid tests.
+- Completion time.
+- Previous programming experience.
+- Previous testing experience.
+
+## Results recording sheet
+
+| ID | Group | Hidden /40 | Mutations /20 | Created | Valid | Time | Experience |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
+| A01 | 1A | | | | | | |
+| A02 | 1A | | | | | | |
+| A03 | 1A | | | | | | |
+| A04 | 1A | | | | | | |
+| A05 | 1A | | | | | | |
+| B01 | 1B | | | | | | |
+| B02 | 1B | | | | | | |
+| B03 | 1B | | | | | | |
+| B04 | 1B | | | | | | |
+| B05 | 1B | | | | | | |
 
-## Notes
+## Post-experiment questionnaire
 
-The web animation replays the participant's actual outputs; it does not calculate the correct answer or enforce business rules. It shows shelf visits and the selected checkout, not real queue processing. Each case resets the store. The UI and manual test scaffold use the same end-to-end testing interface. Hidden checks also inspect individual functions. The evaluator runs participant code locally in temporary folders; it is not a security sandbox. Do not expose the HTTP server publicly or use it to execute unknown code from other users.
+Use a scale from 1 to 5.
+
+1 = Strongly disagree
+5 = Strongly agree
+
+1. Creating test cases was easy.
+2. Running tests was easy.
+3. Understanding failed tests was easy.
+4. The testing tool helped me identify bugs.
+5. Testing required significant mental effort.
+6. I am confident that my implementation is correct.
+7. I would use this testing method again.
+
+## Analysis
+
+Compare the participant-level results of both groups.
+
+Primary outcomes:
+
+- Code correctness.
+- Mutation score.
+
+Secondary outcomes:
+
+- Number of created tests.
+- Number of valid tests.
+- Completion time.
+- Questionnaire responses.
+
+Do not combine code correctness and mutation score
+into a single score.
+
+The experiment compares visual test authoring and
+visualization with traditional code-based test authoring.
+It does not isolate the effect of animation alone.
+
+## Technical notes
+
+The animation displays the actual results returned
+by the participant's implementation.
+
+The application does not calculate correct answers
+or enforce supermarket business rules.
+
+Each customer scenario is independent.
+
+The three checkouts are fixed:
+
+- Checkout 1: Children.
+- Checkout 2: Adults.
+- Checkout 3: Seniors.
+
+Only queue contents can be configured.
+
+The evaluator is not a security sandbox.
+Run participant code only in an appropriate environment.
+
+Keep the application port private.
+
+Supervise final evaluation because local results
+and evaluator files can technically be modified.
+
+Pilot both group environments before the experiment.

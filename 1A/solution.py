@@ -11,8 +11,6 @@ class Customer:
 @dataclass(frozen=True)
 class Checkout:
     number: int
-    kind: str
-    is_open: bool
     queue: tuple[int, ...]
 
 

@@ -23,8 +23,6 @@ class Customer:
 @dataclass(frozen=True)
 class Checkout:
     number: int
-    kind: str
-    is_open: bool
     queue: tuple[int, ...]
 
 def can_enter(customer):
@@ -48,17 +46,10 @@ def build_basket(customer, available_products):
 def eligible_checkouts(customer, basket, checkouts):
     if not basket:
         return ()
-    result = []
-    for q in checkouts:
-        if not q.is_open:
-            continue
-        if q.kind == 'regular':
-            result.append(q)
-        elif q.kind == 'express' and len(basket) <= 3 and 'wine' not in basket:
-            result.append(q)
-        elif q.kind == 'priority' and customer.age >= 65:
-            result.append(q)
-    return tuple(result)
+    if customer.age >= 65:
+        return tuple(checkouts)
+    target = 1 if customer.age < 18 else 2
+    return tuple(q for q in checkouts if q.number == target)
 
 def choose_checkout(checkouts):
     if not checkouts:
@@ -81,12 +72,12 @@ MUTATIONS = [
     ('promo_limit_three', 'promo >= 2', 'promo >= 3'),
     ('promo_limit_one', 'promo >= 2', 'promo >= 1'),
     ('empty_basket_allowed', 'if not basket:\n        return ()', 'if False:\n        return ()'),
-    ('closed_checkout_allowed', 'if not q.is_open:', 'if False:'),
-    ('express_four_items', 'len(basket) <= 3', 'len(basket) <= 4'),
-    ('express_wine_allowed', " and 'wine' not in basket", ''),
-    ('priority_age_ignored', "q.kind == 'priority' and customer.age >= 65", "q.kind == 'priority'"),
+    ('senior_only_third', 'return tuple(checkouts)', 'return tuple(q for q in checkouts if q.number == 3)'),
+    ('senior_age_strict', 'if customer.age >= 65:', 'if customer.age > 65:'),
+    ('child_age_inclusive', 'target = 1 if customer.age < 18 else 2', 'target = 1 if customer.age <= 18 else 2'),
+    ('adult_all_checkouts', 'return tuple(q for q in checkouts if q.number == target)', 'return tuple(q for q in checkouts if q.number == target or (target == 2 and q.number == 1))'),
     ('queue_people_not_items', 'sum(q.queue)', 'len(q.queue)'),
-    ('ties_input_order', '(sum(q.queue), q.number)', 'sum(q.queue)'),
+    ('ties_higher_number', '(sum(q.queue), q.number)', '(sum(q.queue), -q.number)'),
     ('first_checkout', 'min(checkouts, key=lambda q: (sum(q.queue), q.number)).number', 'checkouts[0].number'),
 ]
 PRODUCTS = ('promo_milk', 'bread', 'milk', 'wine', 'apple', 'water')
@@ -95,7 +86,7 @@ PRODUCTS = ('promo_milk', 'bread', 'milk', 'wine', 'apple', 'water')
 def hidden_checks(m):
     C, Q = m.Customer, m.Checkout
     def c(age, minute=900, items=()): return C('Hidden', age, minute, tuple(items))
-    def q(n, kind='regular', opened=True, queue=()): return Q(n, kind, opened, tuple(queue))
+    def q(n, queue=()): return Q(n, tuple(queue))
     def entry(age, minute): return m.can_enter(c(age, minute))
     def basket(age, items, available=PRODUCTS): return tuple(m.build_basket(c(age, items=items), tuple(available)))
     def elig(age, items, qs):
@@ -104,12 +95,12 @@ def hidden_checks(m):
             raise AssertionError('Expected original checkout objects')
         return sorted(o.number for o in options)
     def choose(qs): return m.choose_checkout(tuple(qs))
-    base = (q(1), q(2, 'express'), q(3, 'priority'))
+    base = (q(1), q(2), q(3))
     def integration(age, minute, items, available, qs):
         from testing import run_case
         return run_case({'customer': {'name':'Hidden', 'age':age, 'arrival_minute':minute, 'shopping_list':items},
                          'available_products':available,
-                         'checkouts':[{'number':v.number,'kind':v.kind,'is_open':v.is_open,'queue':v.queue} for v in qs]}, m)
+                         'checkouts':[{'number':v.number,'queue':v.queue} for v in qs]}, m)
     def result(entry, basket, eligible, checkout):
         return dict(entry=entry,basket=list(basket),eligible=eligible,checkout=checkout)
     checks = [
@@ -141,25 +132,25 @@ def hidden_checks(m):
         (lambda: basket(10,['milk','milk','milk','milk']), ('milk','milk','milk','milk')),
         # 8 eligibility checks
         (lambda: elig(70,[],base), []),
-        (lambda: elig(30,['bread'],(q(1,opened=False),q(2,'express'),q(3,'priority'))), [2]),
-        (lambda: elig(64,['milk','bread','apple'],base), [1,2]),
-        (lambda: elig(20,['milk']*4,base), [1]),
-        (lambda: elig(30,['wine'],base), [1]),
+        (lambda: elig(0,['bread'],base), [1]),
+        (lambda: elig(17,['milk','bread','apple'],base), [1]),
+        (lambda: elig(18,['milk']*4,base), [2]),
+        (lambda: elig(64,['wine'],base), [2]),
         (lambda: elig(65,['milk'],base), [1,2,3]),
-        (lambda: elig(80,['wine'],(q(1,opened=False),q(2,'express'),q(3,'priority',False))), []),
-        (lambda: elig(64,['apple'],(q(3,'priority'),)), []),
+        (lambda: elig(80,['wine'],base), [1,2,3]),
+        (lambda: elig(30,[],base), []),
         # 6 queue checks
         (lambda: choose([]), None),
         (lambda: choose([q(3,queue=(9,))]), 3),
         (lambda: choose([q(1,queue=(8,)),q(2,queue=(2,2))]), 2),
         (lambda: choose([q(3,queue=(1,3)),q(1,queue=(4,))]), 1),
         (lambda: choose([q(2,queue=(1,)),q(1,queue=())]), 1),
-        (lambda: choose([q(9,queue=(2,2)),q(4,queue=(1,1,1,1))]), 4),
+        (lambda: choose([q(3,queue=(2,2)),q(2,queue=(1,1,1,1))]), 2),
         # 4 integration checks
         (lambda: integration(64,750,['apple'],PRODUCTS,base), result(False,[],[],None)),
-        (lambda: integration(17,719,['wine','milk','promo_milk','water'],['wine','milk','promo_milk'],(q(1,queue=(8,)),q(2,'express',queue=(2,)),q(3,'priority'))), result(True,['milk'],[1,2],2)),
-        (lambda: integration(65,720,['promo_milk','promo_milk','promo_milk','milk'],PRODUCTS,(q(3,'priority',queue=(5,)),q(2,'express',queue=()),q(1,queue=(3,)))), result(True,['promo_milk','promo_milk','milk'],[1,2,3],2)),
-        (lambda: integration(18,840,['wine','apple'],PRODUCTS,(q(1,opened=False),q(2,'express'),q(3,'priority'))), result(True,['wine','apple'],[],None)),
+        (lambda: integration(17,719,['wine','milk','promo_milk','water'],['wine','milk','promo_milk'],(q(1,(8,)),q(2,(2,)),q(3))), result(True,['milk'],[1],1)),
+        (lambda: integration(65,720,['promo_milk','promo_milk','promo_milk','milk'],PRODUCTS,(q(1,(3,)),q(2,()),q(3,(5,)))), result(True,['promo_milk','promo_milk','milk'],[1,2,3],2)),
+        (lambda: integration(18,840,['wine','apple'],PRODUCTS,base), result(True,['wine','apple'],[2],2)),
     ]
     scores=[]
     for operation, expected in checks:

@@ -2,152 +2,72 @@
 
 ## Your task
 
-Implement four functions in `solution.py` that determine whether a customer
-can enter the supermarket, what products they can buy, which checkouts they
-can use, and which checkout they should choose.
+Implement the four functions in `solution.py`. Create your own tests,
+run them and improve your implementation.
 
-Create your own test cases using the provided Python testing framework.
-Use your tests to find bugs and improve your implementation.
+Do not change the supplied data classes, function signatures
+or testing infrastructure.
 
-## 1. Getting started
+## Store rules
 
-Open the project in GitHub Codespaces.
+1. From 12:00 inclusive until 14:00 exclusive, only customers
+   aged 65 or older may enter.
+   Everyone may enter outside this period.
 
-Open a terminal and navigate to your assigned folder:
+2. Skip unavailable products. Keep the order and duplicates
+   of the remaining products.
+   Availability is a yes/no flag per product type, not a stock count.
+   No substitutions.
 
-```bash
-cd 1B
-```
+3. Customers must be at least 18 to buy wine.
 
-Open the following files in the editor:
+4. Promotional milk (`promo_milk`) is only for customers aged 65
+   or older, maximum two units per customer.
+   Regular milk (`milk`) has no age or quantity limit.
 
-- `solution.py`: your implementation.
-- `test_solution.py`: your own test cases.
-- `testing.py`: the provided testing infrastructure.
+5. There are exactly three fixed checkouts:
 
-You will implement your solution in `solution.py` and create
-your tests in `test_solution.py`.
+   | Checkout | Name | Eligible customers |
+   |---|---|---|
+   | 1 | Children | Ages 0–17 and seniors |
+   | 2 | Adults | Ages 18–64 and seniors |
+   | 3 | Seniors | Ages 65 and older |
 
-Do not modify `testing.py`.
+   Customers aged 65 or older can use any of the three checkouts.
+   All three checkouts are always open.
+   There are no basket-size or product-type restrictions at checkouts.
 
-No additional Python packages are required.
+6. A customer with an empty basket cannot use any checkout.
 
-## 2. Store rules
+7. Choose the eligible checkout with the fewest total items waiting
+   to be scanned, not the fewest waiting people.
+   If tied, choose the lower checkout number.
+   If there are no eligible checkouts, return `None`.
 
-### Rule 1: Reserved shopping hours
-
-From 12:00 until 14:00, only customers aged 65 or older may enter
-the supermarket.
-
-Exactly 12:00 is inside the restricted period.
-Exactly 14:00 is outside the restricted period.
-
-Everyone may enter outside this period.
-
-### Rule 2: Product availability
-
-Customers may only take products that are available.
-
-Skip unavailable products and preserve the original order of the
-remaining products.
-
-Each occurrence of a product represents one item.
-Do not replace unavailable products with other products.
-
-Availability is a yes/no flag for each product type.
-
-### Rule 3: Wine
-
-Customers must be at least 18 years old to purchase wine.
-
-### Rule 4: Promotional milk
-
-Only customers aged 65 or older may purchase promotional milk
-(`promo_milk`).
-
-Each eligible customer may purchase a maximum of two units.
-
-Regular milk (`milk`) is available to everyone and has no quantity limit.
-
-### Rule 5: Regular checkouts
-
-Closed checkouts cannot be used.
-
-Customers with an empty basket cannot use any checkout.
-
-An open regular checkout accepts any customer with a nonempty basket.
-
-### Rule 6: Express checkouts
-
-An open express checkout accepts customers whose final basket:
-
-- Contains no more than three items.
-- Contains no wine.
-- Is not empty.
-
-All conditions must be satisfied.
-
-### Rule 7: Priority checkouts
-
-An open priority checkout accepts customers aged 65 or older
-with a nonempty basket.
-
-These customers may also use other checkouts if they meet
-their requirements.
-
-### Rule 8: Shortest waiting time
-
-Choose the eligible checkout with the smallest total number
-of items remaining in its queue.
-
-A queue of `(4, 2)` contains six remaining items.
-
-If two or more eligible checkouts have the same total,
-choose the checkout with the lowest number.
-
-The input order of checkouts must not affect the result.
-
-If no eligible checkout exists, return `None`.
-
-## 3. Data structures
+## Data and functions
 
 ### Customer
 
-```python
-Customer(
-    name,
-    age,
-    arrival_minute,
-    shopping_list
-)
-```
+`Customer(name, age, arrival_minute, shopping_list)`
 
 - `name`: customer name.
-- `age`: customer age.
-- `arrival_minute`: minutes since midnight.
+- `age`: age from 0 to 120.
+- `arrival_minute`: minutes since midnight (14:00 = 840).
 - `shopping_list`: tuple of product IDs.
 
 ### Checkout
 
-```python
-Checkout(
-    number,
-    kind,
-    is_open,
-    queue
-)
-```
+`Checkout(number, queue)`
 
-- `number`: checkout number.
-- `kind`: regular, express or priority.
-- `is_open`: Boolean indicating whether the checkout is open.
-- `queue`: tuple containing remaining item counts.
+- `number`: 1, 2 or 3.
+- `queue`: tuple of remaining item counts.
 
-An empty tuple `()` represents an empty queue.
+A queue of `(4, 2)` means two waiting people with six items in total.
+An empty tuple `()` means nobody is waiting.
 
-### Available products
+All scenarios supply checkouts 1, 2, 3 in that order.
 
-The supermarket contains the following product IDs:
+### Products
 
 | Product | ID |
 |---|---|
@@ -158,70 +78,89 @@ The supermarket contains the following product IDs:
 | Apple | `apple` |
 | Water | `water` |
 
-## 4. Functions to implement
+### Functions to implement
 
-Complete the following functions in `solution.py`.
-
-| Function | Expected return value |
+| Function | Return value |
 |---|---|
 | `can_enter(customer)` | Boolean |
-| `build_basket(customer, available_products)` | Tuple of product IDs in their original order |
-| `eligible_checkouts(customer, basket, checkouts)` | Tuple of original eligible Checkout objects |
-| `choose_checkout(checkouts)` | Checkout number or None |
+| `build_basket(customer, available_products)` | Tuple of product IDs, in order |
+| `eligible_checkouts(customer, basket, checkouts)` | Tuple of original eligible checkout objects |
+| `choose_checkout(checkouts)` | Checkout number or `None` |
 
-The order of eligible checkouts does not affect correctness.
+The order of eligible checkouts does not matter.
 
-The `choose_checkout` function receives only eligible checkouts.
+The runner calls the four functions in order.
+When entry is denied, shopping does not run.
+The reported basket and eligible checkouts are empty,
+and selection is `None`.
 
-Do not change function signatures or data classes.
+`choose_checkout` receives only eligible checkouts.
 
-## 5. Creating your own tests
+Every scenario is independent: products and queues reset.
 
-Open `test_solution.py`.
+Determine all four expected outputs yourself.
+The testing tool does not calculate the correct answer for you.
 
-A test skeleton is provided to help you create your own
-customer scenarios.
+Create as many tests as you need.
 
-For each test, configure the following input data:
+## Getting started in Codespaces
 
-- Customer name.
-- Customer age.
-- Arrival time.
-- Shopping list.
-- Available products.
-- Checkout types.
-- Open or closed checkouts.
-- Checkout queues.
-- Checkout input order.
+Open the terminal at the repository root:
 
-Next, specify your expected results:
+```bash
+cd 1B
+```
 
-- Whether the customer should enter.
-- Expected final basket.
-- Expected eligible checkouts.
-- Expected selected checkout.
+Open the following files:
 
-You must determine the expected results yourself based on
-the store rules.
+- `solution.py`: your implementation.
+- `test_solution.py`: your own test cases.
+- `testing.py`: supplied testing infrastructure.
 
-The testing framework does not calculate the correct answer for you.
+Edit `solution.py` and `test_solution.py`.
 
-If entry is denied, the remaining expected results should be
-an empty basket, no eligible checkouts and no selected checkout.
+Do not modify `testing.py`.
 
-### Test structure
+No additional packages need to be installed.
 
-Each test should be a separate method whose name begins with `test_`.
+## Create and run tests
 
-Use the provided `assert_case` helper to compare the actual
-results with your expected results.
+1. Copy the commented test skeleton in `test_solution.py`
+   into a new method whose name begins with `test_`.
 
-Follow this structure:
+2. Fill in the customer name, age, arrival time,
+   shopping list and available products.
+
+3. Set the queues for the three fixed checkouts.
+   Use tuples of positive item counts.
+   An empty tuple means nobody is waiting.
+
+4. Define your expected results:
+   - Whether the customer can enter.
+   - Final basket, preserving product order.
+   - Eligible checkout numbers.
+   - Selected checkout number or None.
+
+5. Call `assert_case(self, case, expected)`.
+
+6. Save `solution.py` and `test_solution.py`.
+
+7. Run your tests and inspect the expected and actual outputs.
+
+8. Improve your implementation and rerun your tests.
+
+Keep your tests in `test_solution.py`.
+
+## Test structure
+
+Each test method represents one customer scenario.
+
+Use the following structure:
 
 ```python
 def test_my_scenario(self):
     case = {
-        # Define customer data, available products and checkouts.
+        # Define customer, available products and checkouts.
     }
 
     expected = {
@@ -231,123 +170,78 @@ def test_my_scenario(self):
     assert_case(self, case, expected)
 ```
 
-This is a structural example, not a completed test.
-
-The `case` dictionary must contain:
+The `case` dictionary contains:
 
 - `customer`
 - `available_products`
 - `checkouts`
 
-The `customer` dictionary must contain:
+The `customer` dictionary contains:
 
 - `name`
 - `age`
 - `arrival_minute`
 - `shopping_list`
 
-Each checkout dictionary must contain:
+Each checkout dictionary contains:
 
 - `number`
-- `kind`
-- `is_open`
 - `queue`
 
-Use three checkouts numbered 1, 2 and 3.
-You may configure their types and input order.
+The `expected` dictionary contains:
 
-The `expected` dictionary must contain:
+- `entry`
+- `basket`
+- `eligible`
+- `checkout`
 
-- `entry`: True or False.
-- `basket`: ordered sequence of product IDs.
-- `eligible`: sequence of eligible checkout numbers.
-- `checkout`: selected checkout number or None.
+Determine the actual values yourself based on the store rules.
 
-Each customer represents one independent test case.
-Product availability and queues reset for every customer.
-
-You may create as many tests as you need.
-
-## 6. Running your tests
-
-Save your changes to `solution.py` and `test_solution.py`
-before running tests.
+## Running options
 
 ### Run all tests
-
-Execute the following command in the terminal:
 
 ```bash
 python -m unittest -v
 ```
 
-All test methods in your test suite will be executed.
-
 ### Run a single test
 
-Use the following command, replacing `ClassName` and `test_name`
-with the actual class and method names from your test file:
-
 ```bash
-python -m unittest -v test_solution.ClassName.test_name
+python -m unittest -v test_solution.MyTests.test_name
 ```
 
-### Understanding results
+Replace `test_name` with your own test method name.
 
-- `ok`: actual results match expected results.
-- `FAIL`: at least one actual result differs from the expected result.
-- `ERROR`: an execution error occurred.
+## Understanding test results
 
-The terminal displays information about failed tests, including
-differences between actual and expected results.
+- `ok`: expected and actual results match.
+- `FAIL`: expected and actual results differ.
+- `ERROR`: execution error.
 
-A passing test means that the program matches your expectations.
-It does not necessarily mean that your expectations are correct.
+A passing test only shows agreement with your expectations.
+It does not necessarily mean your expectations are correct.
 
-You can edit your tests and run them again after changing your code.
+## End of experiment
 
-## 7. Working on your solution
+Work independently using only your assigned testing tool.
+Follow the instructor's time limit.
 
-Use the following workflow:
+Do not access the other group or the final evaluator
+before instructed.
 
-1. Read the store rules.
-2. Implement the functions in `solution.py`.
-3. Create your own customer test cases.
-4. Define the expected results.
-5. Run your tests.
-6. Investigate unexpected results.
-7. Improve your implementation.
-8. Repeat as needed.
+When time ends:
 
-Save all your test cases in `test_solution.py`.
-
-## 8. Experiment restrictions
-
-- Work independently.
-- Use only your assigned testing tool.
-- Follow the instructor's time limit.
-- Do not modify the supplied testing infrastructure.
-- Do not access the other group's folder.
-- Do not access the final evaluation before instructed.
-
-## 9. Final evaluation
-
-When the instructor announces the end of the task:
-
-1. Stop editing your implementation and test cases.
-2. Save all your files.
-3. Follow the instructor's final evaluation instructions.
-
-The instructor will provide `finish.py`.
-
-Place it in your assigned folder and run:
+1. Save your code and tests.
+2. Stop editing.
+3. Obtain `finish.py` from the instructor.
+4. Place it in your group folder.
+5. Run:
 
 ```bash
 python finish.py
 ```
 
-Show the final results to the instructor.
+Show the results to the instructor.
 
-Do not modify your solution or tests after the final evaluation.
-
-Your solution and your own test cases will be evaluated separately.
+Do not change your submission after evaluation.
