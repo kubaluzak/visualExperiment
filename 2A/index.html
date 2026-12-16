@@ -7,6 +7,7 @@
 <title>Warehouse Testing Lab</title>
 
 <style>
+
 :root {
     font: 15px system-ui, sans-serif;
     color: #23372e;
@@ -163,25 +164,6 @@ main {
     font-weight: bold;
 }
 
-.stage {
-    background: #edf1f4;
-    border: 1px solid #dbe2e8;
-    border-radius: 10px;
-    margin-top: 12px;
-    overflow: hidden;
-    padding: 12px;
-}
-
-svg {
-    display: block;
-    width: 100%;
-    max-height: 500px;
-}
-
-.stage svg {
-    max-height: 250px;
-}
-
 #summary {
     padding: 10px 0;
     min-height: 40px;
@@ -260,24 +242,6 @@ input:not([type=checkbox]), select {
     color: inherit;
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.checks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.checks label {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-}
-
 dialog {
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -305,10 +269,6 @@ dialog::backdrop {
     color: #a63232;
 }
 
-#basketLive {
-    margin: 8px 0;
-}
-
 .legend {
     font-size: 13px;
     display: flex;
@@ -319,40 +279,6 @@ dialog::backdrop {
 .empty {
     padding: 20px 4px;
     color: var(--muted);
-}
-
-.packed {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 0;
-    max-height: 300px;
-    overflow: auto;
-}
-
-.boxcard {
-    background: #f2dfc1;
-    border: 1px solid #d5b78a;
-    border-radius: 8px;
-    padding: 10px;
-    min-width: 120px;
-    max-width: 100%;
-    flex: 0 1 200px;
-    color: #52391e;
-}
-
-.boxcard strong {
-    display: block;
-    margin-bottom: 6px;
-}
-
-.boxcard .item {
-    display: inline-block;
-    background: #fff8ee;
-    border-radius: 5px;
-    margin: 2px;
-    padding: 4px 6px;
-    font-size: 13px;
 }
 
 .expected-box {
@@ -366,10 +292,196 @@ dialog::backdrop {
     margin-top: 8px;
 }
 
+/* Warehouse animation */
+
+.stage {
+    background: #f5f2e9;
+    border: 1px solid #e4ddce;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+    overflow: visible;
+}
+
+.stage-title {
+    font-size: 13px;
+    font-weight: 650;
+    color: #5e5547;
+    margin: 4px 0 10px;
+}
+
+#incoming {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+    min-height: 84px;
+    background: white;
+    border: 1px dashed #d1c9b9;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.order-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 76px;
+    min-height: 64px;
+    border: 1px solid #d6ddd4;
+    border-radius: 8px;
+    background: #eef3ed;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #334d3c;
+    transition: opacity .2s, background .2s;
+}
+
+.order-slot .product-icon,
+.moving-item .product-icon {
+    font-size: 25px;
+    line-height: 1.2;
+}
+
+.order-slot.used {
+    opacity: .42;
+    background: #e8e8e4;
+}
+
+.order-slot.active-source {
+    outline: 2px solid #64947a;
+    outline-offset: 2px;
+}
+
+.flow-arrow {
+    text-align: center;
+    color: #8f8676;
+    font-size: 25px;
+    line-height: 1;
+    padding: 12px 0;
+}
+
+#packed {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 18px 14px;
+    min-height: 130px;
+    max-height: none;
+    overflow: visible;
+    padding: 13px 3px 16px;
+}
+
+.open-box {
+    min-width: 0;
+    color: #62482e;
+    position: relative;
+}
+
+.carton {
+    position: relative;
+    background: #b98d5d;
+    border: 2px solid #997044;
+    border-radius: 4px 4px 8px 8px;
+    padding: 10px;
+    box-shadow: 0 3px 0 #dac9ad;
+    min-height: 114px;
+}
+
+.carton::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: -12px;
+    height: 12px;
+    background: #e2bf8e;
+    border: 1px solid #b88e5b;
+    transform: skewX(-18deg);
+    border-radius: 3px 3px 0 0;
+}
+
+.carton::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 9px;
+    background: #d3a773;
+    border-radius: 0 0 5px 5px;
+    pointer-events: none;
+}
+
+.carton-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 5px;
+    min-height: 90px;
+    padding: 8px;
+    background: #f2dfbc;
+    box-shadow: inset 0 2px 6px #9f795b55;
+    border: 1px solid #a87d4d;
+    border-radius: 3px;
+}
+
+.carton-content .item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: #fffaf0;
+    border: 1px solid #dfc7a6;
+    border-radius: 5px;
+    font-size: 12px;
+    padding: 5px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+.box-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.box-label small {
+    color: #77694f;
+    font-size: 11px;
+}
+
+.open-box.active-box .carton {
+    outline: 2px solid #64947a;
+    outline-offset: 3px;
+}
+
+.moving-item {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: white;
+    border: 1px solid #91ad97;
+    border-radius: 8px;
+    box-shadow: 0 5px 14px #0002;
+    font-size: 13px;
+    white-space: nowrap;
+    will-change: transform;
+}
+
 .metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+    margin-top: 8px;
 }
 
 .metric {
@@ -386,40 +498,18 @@ dialog::backdrop {
     margin-top: 3px;
 }
 
-.stage-title {
-    font-size: 12px;
-    font-weight: bold;
-    color: #465b6b;
-    margin: 8px 0;
+.stage .empty {
+    padding: 10px 0;
 }
 
-.stage .chips {
-    background: white;
-    border-color: #c3d0db;
-}
-
-.stage .item {
-    padding: 4px 8px;
-    background: white;
-    border: 1px solid #d6dfe5;
-    border-radius: 6px;
-    display: inline-block;
+.stage-note {
+    margin-top: 10px;
     font-size: 13px;
-}
-
-#live {
-    margin: 8px 0;
-}
-
-.boxcard .empty {
-    padding: 0;
-}
-
-.stage text {
-    font-family: system-ui, sans-serif;
+    min-height: 20px;
 }
 
 @media (max-width: 850px) {
+
     main {
         grid-template-columns: 1fr;
         padding: 10px;
@@ -430,28 +520,26 @@ dialog::backdrop {
         overflow: auto;
     }
 
-    .grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
     header {
         padding: 12px;
     }
 }
 
 @media (max-width: 600px) {
-    .metrics {
-        grid-template-columns: 1fr;
-    }
 
-    .grid {
+    .metrics {
         grid-template-columns: 1fr;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     * {
         scroll-behavior: auto;
+    }
+
+    .order-slot {
+        transition: none;
     }
 }
 
@@ -463,8 +551,11 @@ dialog::backdrop {
 <header>
 
     <div>
+
         <h1>Warehouse Testing Lab</h1>
+
         <small>Create scenarios. Run your own code.</small>
+
     </div>
 
     <div class="toolbar">
@@ -501,7 +592,9 @@ dialog::backdrop {
         <div class="legend">
 
             <span class="pass">✓ Passed</span>
+
             <span class="fail">✕ Failed</span>
+
             <span class="pending">○ Not run</span>
 
         </div>
@@ -544,238 +637,21 @@ dialog::backdrop {
 
         <div class="stage">
 
-            <svg viewBox="0 0 900 215"
-                 role="img"
-                 aria-label="Warehouse conveyor, weighing, packing and dispatch stations">
-
-                <defs>
-
-                    <pattern id="tiles"
-                             width="24"
-                             height="24"
-                             patternUnits="userSpaceOnUse">
-
-                        <path d="M24 0H0V24"
-                              fill="none"
-                              stroke="#dce4e9"/>
-
-                    </pattern>
-
-                    <pattern id="rollers"
-                             width="20"
-                             height="50"
-                             patternUnits="userSpaceOnUse">
-
-                        <rect width="20"
-                              height="50"
-                              fill="#aebbc4"/>
-
-                        <path d="M3 0V50"
-                              stroke="#8595a3"
-                              stroke-width="3"/>
-
-                    </pattern>
-
-                </defs>
-
-                <rect width="900"
-                      height="215"
-                      rx="8"
-                      fill="url(#tiles)"/>
-
-                <!-- Conveyor belt -->
-
-                <rect x="30"
-                      y="82"
-                      width="840"
-                      height="50"
-                      rx="8"
-                      fill="url(#rollers)"
-                      stroke="#8294a0"/>
-
-                <!-- Station signs -->
-
-                <g fill="#d5e0e6" stroke="#9cabb6">
-
-                    <rect x="30"
-                          y="18"
-                          width="125"
-                          height="45"
-                          rx="6"/>
-
-                    <rect x="205"
-                          y="18"
-                          width="150"
-                          height="45"
-                          rx="6"/>
-
-                    <rect x="425"
-                          y="18"
-                          width="150"
-                          height="45"
-                          rx="6"/>
-
-                    <rect x="745"
-                          y="18"
-                          width="125"
-                          height="45"
-                          rx="6"/>
-
-                </g>
-
-                <g fill="#395366"
-                   font-size="15"
-                   font-weight="bold"
-                   text-anchor="middle">
-
-                    <text x="92" y="46">
-                        INCOMING
-                    </text>
-
-                    <text x="280" y="46">
-                        WEIGHING
-                    </text>
-
-                    <text x="500" y="46">
-                        PACKING
-                    </text>
-
-                    <text x="807" y="46">
-                        DISPATCH
-                    </text>
-
-                </g>
-
-                <!-- Weighing station -->
-
-                <rect x="218"
-                      y="148"
-                      width="124"
-                      height="48"
-                      rx="6"
-                      fill="#536e80"/>
-
-                <rect x="228"
-                      y="157"
-                      width="104"
-                      height="30"
-                      rx="3"
-                      fill="#dcebd8"/>
-
-                <text id="scale"
-                      x="280"
-                      y="178"
-                      text-anchor="middle"
-                      font-size="17"
-                      fill="#2a4739">
-
-                    — kg
-
-                </text>
-
-                <!-- Packing station -->
-
-                <rect x="442"
-                      y="149"
-                      width="116"
-                      height="46"
-                      rx="5"
-                      fill="#dcb888"
-                      stroke="#a98450"/>
-
-                <path d="M500 149V195"
-                      stroke="#f5e5c4"
-                      stroke-width="10"/>
-
-                <text id="boxCounter"
-                      x="500"
-                      y="178"
-                      text-anchor="middle"
-                      font-size="15"
-                      font-weight="bold"
-                      fill="#533d25">
-
-                    — boxes
-
-                </text>
-
-                <!-- Dispatch truck -->
-
-                <rect x="740"
-                      y="149"
-                      width="108"
-                      height="42"
-                      rx="5"
-                      fill="#89a6b8"/>
-
-                <rect x="850"
-                      y="160"
-                      width="28"
-                      height="31"
-                      rx="4"
-                      fill="#526d80"/>
-
-                <circle cx="762"
-                        cy="195"
-                        r="8"
-                        fill="#364b59"/>
-
-                <circle cx="862"
-                        cy="195"
-                        r="8"
-                        fill="#364b59"/>
-
-                <text x="794"
-                      y="176"
-                      text-anchor="middle"
-                      font-size="14"
-                      fill="white"
-                      font-weight="bold">
-
-                    SHIP
-
-                </text>
-
-                <!-- Animated parcel -->
-
-                <g id="parcel"
-                   visibility="hidden"
-                   transform="translate(90 107)">
-
-                    <rect x="-28"
-                          y="-23"
-                          width="56"
-                          height="46"
-                          rx="6"
-                          fill="#fff9ed"
-                          stroke="#aa8c61"
-                          stroke-width="2"/>
-
-                    <text id="parcelIcon"
-                          x="0"
-                          y="9"
-                          font-size="25"
-                          text-anchor="middle">
-
-                        📦
-
-                    </text>
-
-                </g>
-
-            </svg>
-
             <div class="stage-title">
                 Incoming order
             </div>
 
-            <div id="incoming" class="chips"></div>
+            <div id="incoming"></div>
+
+            <div class="flow-arrow" aria-hidden="true">
+                ↓
+            </div>
 
             <div class="stage-title">
                 Actual packed boxes
             </div>
 
-            <div id="packed" class="packed"></div>
+            <div id="packed"></div>
 
             <div class="metrics">
 
@@ -806,7 +682,7 @@ dialog::backdrop {
             </div>
 
             <div id="live"
-                 class="muted"
+                 class="muted stage-note"
                  aria-live="polite">
 
                 No animation running.
@@ -816,9 +692,7 @@ dialog::backdrop {
         </div>
 
         <div id="summary" aria-live="polite">
-
             No test selected.
-
         </div>
 
         <div class="tablewrap">
@@ -830,8 +704,11 @@ dialog::backdrop {
                     <tr>
 
                         <th>Property</th>
+
                         <th>Expected</th>
+
                         <th>Actual</th>
+
                         <th>Result</th>
 
                     </tr>
@@ -1369,19 +1246,43 @@ function item(p) {
 }
 
 
+/* Incoming products */
+
 function drawIncoming(t) {
 
-    $('incoming').replaceChildren();
+    const node = $('incoming');
 
-    for (let p of t?.case.order.products || []) {
+    node.replaceChildren();
 
-        $('incoming').append(item(p));
+    for (const p of t?.case.order.products || []) {
+
+        const slot = el(
+
+            'div',
+
+            undefined,
+
+            'order-slot'
+
+        );
+
+        slot.dataset.product = p;
+
+        slot.append(
+
+            el('span', emoji(p), 'product-icon'),
+
+            el('span', label(p))
+
+        );
+
+        node.append(slot);
 
     }
 
-    if (!$('incoming').children.length) {
+    if (!node.children.length) {
 
-        $('incoming').append(
+        node.append(
 
             el(
 
@@ -1398,19 +1299,88 @@ function drawIncoming(t) {
 }
 
 
+/* Open cartons */
+
 function addPackedBox(i) {
 
-    let b = el('div', undefined, 'boxcard');
+    const box = el(
 
-    b.append(
+        'div',
 
-        el('strong', '📦 Box ' + (i + 1))
+        undefined,
+
+        'open-box'
 
     );
 
-    $('packed').append(b);
+    const carton = el(
 
-    return b;
+        'div',
+
+        undefined,
+
+        'carton'
+
+    );
+
+    const content = el(
+
+        'div',
+
+        undefined,
+
+        'carton-content'
+
+    );
+
+    const info = el(
+
+        'div',
+
+        undefined,
+
+        'box-label'
+
+    );
+
+    const count = el('small', '0 items');
+
+    carton.append(content);
+
+    info.append(
+
+        el('strong', 'Box ' + (i + 1)),
+
+        count
+
+    );
+
+    box.append(carton, info);
+
+    $('packed').append(box);
+
+    return {
+
+        box,
+
+        content,
+
+        count
+
+    };
+
+}
+
+
+function appendPacked(view, p) {
+
+    view.content.append(item(p));
+
+    const n = view.content.children.length;
+
+    view.count.textContent =
+
+        n + (n === 1 ? ' item' : ' items');
 
 }
 
@@ -1419,44 +1389,75 @@ function clearStage() {
 
     $('packed').replaceChildren();
 
-    $('scale').textContent = '— kg';
-
-    $('boxCounter').textContent = '— boxes';
-
     $('weightMetric').textContent = '—';
 
     $('boxesMetric').textContent = '—';
 
     $('priceMetric').textContent = '—';
 
-    $('parcel').setAttribute('visibility', 'hidden');
-
     $('live').textContent = 'No animation running.';
+
+    $('incoming')
+
+        .querySelectorAll('.order-slot')
+
+        .forEach(n => {
+
+            n.classList.remove(
+
+                'used',
+
+                'active-source'
+
+            );
+
+        });
 
 }
 
 
 function showWeight(a) {
 
-    $('scale').textContent = a.weight + ' kg';
+    $('weightMetric').textContent =
 
-    $('weightMetric').textContent = a.weight + ' kg';
+        a.weight + ' kg';
 
 }
 
 
 function showBoxes(a) {
 
-    $('boxCounter').textContent = a.boxes.length + ' boxes';
+    $('boxesMetric').textContent =
 
-    $('boxesMetric').textContent = String(a.boxes.length);
+        String(a.boxes.length);
 
 }
 
 
 function showPrice(a) {
 
-    $('priceMetric').textContent = priceText(a.shipping);
+    $('priceMetric').textContent =
+
+        priceText(a.shipping);
+
+}
+
+
+function findSource(p) {
+
+    return [
+
+        ...$('incoming').querySelectorAll(
+
+            '.order-slot:not(.used)'
+
+        )
+
+    ].find(
+
+        n => n.dataset.product === p
+
+    );
 
 }
 
@@ -1479,17 +1480,19 @@ function showActual(a) {
 
     a.boxes.forEach((b, i) => {
 
-        let n = addPackedBox(i);
+        const view = addPackedBox(i);
 
-        for (let p of b) {
+        for (const p of b) {
 
-            n.append(item(p));
+            findSource(p)?.classList.add('used');
+
+            appendPacked(view, p);
 
         }
 
         if (!b.length) {
 
-            n.append(
+            view.content.append(
 
                 el('small', 'Empty box')
 
@@ -1503,11 +1506,23 @@ function showActual(a) {
 
         $('packed').append(
 
-            el('small', 'No boxes returned')
+            el(
+
+                'small',
+
+                'No boxes returned',
+
+                'empty'
+
+            )
 
         );
 
     }
+
+    $('live').textContent =
+
+        'Actual outputs from solution.py';
 
 }
 
@@ -1520,11 +1535,15 @@ function render() {
 
         t ? t.case.order.name : 'Warehouse';
 
-    $('selectedDetails').textContent = t
+    $('selectedDetails').textContent =
 
-        ? t.case.order.products.length + ' requested items'
+        t
 
-        : 'Select or add an order to get started.';
+            ? t.case.order.products.length +
+
+              ' requested items'
+
+            : 'Select or add an order to get started.';
 
     for (let id of ['edit', 'remove', 'play']) {
 
@@ -1542,18 +1561,50 @@ function render() {
 
     drawIncoming(t);
 
-    showActual(t && outcomes[t.id]?.actual);
+    showActual(
+
+        t && outcomes[t.id]?.actual
+
+    );
 
     renderResult();
 
 }
 
 
+/* Animation controls */
+
 function stopAnimation() {
 
     animationToken++;
 
-    $('parcel').setAttribute('visibility', 'hidden');
+    document
+
+        .querySelectorAll('.moving-item')
+
+        .forEach(n => {
+
+            n.getAnimations().forEach(a => a.cancel());
+
+            n.remove();
+
+        });
+
+    document
+
+        .querySelectorAll('.active-source,.active-box')
+
+        .forEach(n => {
+
+            n.classList.remove(
+
+                'active-source',
+
+                'active-box'
+
+            );
+
+        });
 
 }
 
@@ -1563,88 +1614,172 @@ const delay = ms =>
     new Promise(r => setTimeout(r, ms));
 
 
-async function animate(t, a) {
+async function flyProduct(source, target, p, active) {
 
-    stopAnimation();
+    if (
 
-    let token = animationToken;
+        matchMedia(
 
-    clearStage();
+            '(prefers-reduced-motion: reduce)'
 
-    let parcel = $('parcel');
+        ).matches
 
-    let x = 90;
-
-    const active = () => token === animationToken;
-
-
-    async function move(from, to, icon) {
-
-        x = from;
-
-        $('parcelIcon').textContent = icon;
-
-        parcel.setAttribute('visibility', 'visible');
-
-        let start = performance.now();
-
-        let duration = Math.max(
-
-            130,
-
-            Math.abs(to - from) * 1.25
-
-        );
-
-        while (active()) {
-
-            let f = Math.min(
-
-                1,
-
-                (performance.now() - start) / duration
-
-            );
-
-            x = from + (to - from) * f;
-
-            parcel.setAttribute(
-
-                'transform',
-
-                `translate(${x} 107)`
-
-            );
-
-            if (f === 1) {
-
-                return true;
-
-            }
-
-            await new Promise(requestAnimationFrame);
-
-        }
-
-        return false;
-
-    }
-
-
-    // Replay outputs from the participant's
-    // implementation, not a packing algorithm.
-
-    $('live').textContent = 'Weighing order…';
-
-    if (!await move(90, 280, '📦')) {
+    ) {
 
         return;
 
     }
 
+    const dest = target.getBoundingClientRect();
+
+    const visible = r =>
+
+        r &&
+
+        r.top >= 0 &&
+
+        r.bottom <= innerHeight &&
+
+        r.left >= 0 &&
+
+        r.right <= innerWidth;
+
+    if (!visible(dest)) {
+
+        target.scrollIntoView({
+
+            block: 'nearest',
+
+            inline: 'nearest',
+
+            behavior: 'instant'
+
+        });
+
+    }
+
+    const to = target.getBoundingClientRect();
+
+    const from = source?.getBoundingClientRect();
+
+    const mover = el(
+
+        'div',
+
+        undefined,
+
+        'moving-item'
+
+    );
+
+    mover.append(
+
+        el('span', emoji(p), 'product-icon'),
+
+        el('span', label(p))
+
+    );
+
+    document.body.append(mover);
+
+    const width = mover.offsetWidth;
+
+    const height = mover.offsetHeight;
+
+    const sx = visible(from)
+
+        ? from.left + (from.width - width) / 2
+
+        : to.left + 10;
+
+    const sy = visible(from)
+
+        ? from.top + (from.height - height) / 2
+
+        : Math.max(4, to.top - 65);
+
+    const dx =
+
+        to.left + Math.max(0, (to.width - width) / 2);
+
+    const dy =
+
+        to.top + Math.max(0, (to.height - height) / 2);
+
+    mover.style.left = sx + 'px';
+
+    mover.style.top = sy + 'px';
+
+    const motion = mover.animate(
+
+        [
+
+            {
+
+                transform: 'translate(0,0) scale(1)',
+
+                opacity: 1
+
+            },
+
+            {
+
+                transform:
+
+                    `translate(${dx - sx}px,${dy - sy}px) scale(.8)`,
+
+                opacity: .9
+
+            }
+
+        ],
+
+        {
+
+            duration: 480,
+
+            easing: 'cubic-bezier(.3,.1,.25,1)',
+
+            fill: 'forwards'
+
+        }
+
+    );
+
+    try {
+
+        await motion.finished;
+
+    } catch {
+
+        // Animation was cancelled.
+
+    } finally {
+
+        mover.remove();
+
+    }
+
+}
+
+
+/* Main packing animation */
+
+async function animate(t, a) {
+
+    stopAnimation();
+
+    const token = animationToken;
+
+    const active = () => token === animationToken;
+
+    clearStage();
+
     showWeight(a);
 
-    await delay(400);
+    $('live').textContent = 'Replaying returned boxes…';
+
+    await delay(180);
 
     if (!active()) {
 
@@ -1652,40 +1787,28 @@ async function animate(t, a) {
 
     }
 
+    // Display actual boxes returned by solution.py.
+    // No packing rules are calculated by this interface.
 
-    // Packing
+    for (const [i, b] of a.boxes.entries()) {
 
-    for (let [i, b] of a.boxes.entries()) {
+        if (!active()) {
 
-        let n = addPackedBox(i);
-
-        $('live').textContent =
-
-            'Packing returned box ' + (i + 1);
-
-        for (let p of b) {
-
-            if (!await move(90, 500, emoji(p))) {
-
-                return;
-
-            }
-
-            n.append(item(p));
-
-            await delay(90);
-
-            if (!active()) {
-
-                return;
-
-            }
+            return;
 
         }
 
+        const view = addPackedBox(i);
+
+        view.box.classList.add('active-box');
+
+        $('boxesMetric').textContent =
+
+            String(i + 1);
+
         if (!b.length) {
 
-            n.append(
+            view.content.append(
 
                 el('small', 'Empty box')
 
@@ -1693,16 +1816,67 @@ async function animate(t, a) {
 
         }
 
+        for (const p of b) {
 
-        // Dispatch
+            if (!active()) {
 
-        if (!await move(500, 807, '📦')) {
+                return;
+
+            }
+
+            const source = findSource(p);
+
+            source?.classList.add('active-source');
+
+            $('live').textContent =
+
+                'Packing ' +
+
+                label(p) +
+
+                ' into Box ' +
+
+                (i + 1) +
+
+                '…';
+
+            await flyProduct(
+
+                source,
+
+                view.content,
+
+                p,
+
+                active
+
+            );
+
+            if (!active()) {
+
+                return;
+
+            }
+
+            source?.classList.remove('active-source');
+
+            source?.classList.add('used');
+
+            appendPacked(view, p);
+
+            await delay(90);
+
+        }
+
+        if (!active()) {
 
             return;
 
         }
 
-        parcel.setAttribute('visibility', 'hidden');
+        view.box.classList.remove('active-box');
+
+        await delay(130);
 
     }
 
@@ -1712,21 +1886,27 @@ async function animate(t, a) {
 
     }
 
-    showBoxes(a);
-
-    showPrice(a);
-
-    parcel.setAttribute('visibility', 'hidden');
-
     if (!a.boxes.length) {
 
         $('packed').append(
 
-            el('small', 'No boxes returned')
+            el(
+
+                'small',
+
+                'No boxes returned',
+
+                'empty'
+
+            )
 
         );
 
     }
+
+    showBoxes(a);
+
+    showPrice(a);
 
     $('live').textContent =
 
@@ -1734,6 +1914,8 @@ async function animate(t, a) {
 
 }
 
+
+/* Test execution */
 
 async function runTests(all) {
 
@@ -1779,7 +1961,17 @@ async function runTests(all) {
 
         if (!all && result[t.id]?.actual) {
 
-            animate(t, result[t.id].actual).catch(e => {
+            animate(
+
+                t,
+
+                result[t.id].actual
+
+            ).catch(e => {
+
+                stopAnimation();
+
+                showActual(result[t.id].actual);
 
                 $('message').textContent = e.message;
 
@@ -1799,6 +1991,8 @@ async function runTests(all) {
 
 }
 
+
+/* Test editor */
 
 function makePicker(node, arr, refresh) {
 
@@ -2146,6 +2340,8 @@ $('form').onsubmit = async ev => {
 };
 
 
+/* Button actions */
+
 $('add').onclick = () => {
 
     openEditor(null);
@@ -2236,6 +2432,8 @@ $('skip').onclick = () => {
 
 };
 
+
+/* Application startup */
 
 (async () => {
 
