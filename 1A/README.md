@@ -117,6 +117,7 @@ Each customer scenario is independent.
 If entry is denied, the testing system skips shopping and checkout selection. The reported basket is empty and the checkout is `None`.
 
 ## Testing
+**IMPORTANT: THE VISUALIZATION REFLECTS THE ACTUAL BEHAVIOUR OF YOUR CODE, EVEN IF YOUR IMPLEMENTATION IS INCORRECT.**
 
 1. Click **+ Add** to create a customer test.
 2. Enter the customer details, shopping list and available products.

@@ -56,6 +56,8 @@ The testing system calls the weight and packing functions, then passes their act
 
 ## Testing
 
+**IMPORTANT: THE VISUALIZATION REFLECTS THE ACTUAL BEHAVIOUR OF YOUR CODE, EVEN IF YOUR IMPLEMENTATION IS INCORRECT.**
+
 1. Click **+ Add**, name the order and add products in the desired order.
 2. Enter the expected weight, expected boxes (add each box and its products yourself) and expected shipping price.
 3. Click **Save test** and save changes to `solution.py`.
