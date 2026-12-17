@@ -6,11 +6,11 @@ You will be divided into **2 groups** that will perform the tasks alternately. A
 
 1. Complete the **pre-experiment survey**.
 2. Launch your **Codespace**.
-3. Navigate to the folder `1[your group letter provided by the instructor]`.
+3. Navigate to the folder `1[GroupC -> 1A, GroupD ->1B]`.
 4. Read the `README.md` file inside the folder.
 5. Complete the described task.
 6. When time is up, stop working according to the instructor's directions.
-7. Navigate to the folder `2[your group letter provided by the instructor]`.
+7. Navigate to the folder `2[GroupC -> 2B, GroupD ->2A]`.
 8. Repeat steps 4–6.
 9. After the experiment is finished, complete the **post-experiment survey**.
 
