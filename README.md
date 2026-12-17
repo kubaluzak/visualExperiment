@@ -22,5 +22,5 @@ You will be divided into **2 groups** that will perform the tasks alternately. A
 
 ## Surveys
 
-- **Pre-experiment survey:** [link]
-- **Post-experiment survey:** [link]
+- **Pre-experiment survey:** [https://forms.gle/DtK6PBkrPCjz6c9Y9]
+- **Post-experiment survey:** [https://forms.gle/e78ZVNkzwccg6MbK9]
