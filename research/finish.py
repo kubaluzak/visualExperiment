@@ -19,7 +19,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 
-RESULTS_URL = "https://fkfahzydqbznywblcebq.supabase.co/functions/v1/submit-result"
+RESULTS_URL = "https://fkfahzydqbznywblcebq.supabase.co/functions/v1/submit-results"
 
 REFERENCE = '''from dataclasses import dataclass
 @dataclass(frozen=True)
